@@ -1,0 +1,22 @@
+/* ============================================================
+ * glcss · components/sidebar.css —— 左栏（一级分类 + 链接列表）
+ * 基础外观在此；响应式抽屉 / 折叠态在 layout.css（层叠最后覆盖）。
+ * 布局/间距/圆角数值 4 的倍数（1px 边框/字号豁免）。
+ * ============================================================ */
+.gl-left { grid-area: left; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); box-shadow: var(--shadow-card); padding: var(--space-3); overflow: hidden; display: flex; flex-direction: column; }
+.gl-left__body { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+.gl-left__fixed { flex: none; }
+.gl-left__scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; }
+.gl-left__scroll::-webkit-scrollbar, .gl-right::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.seg { font-size: var(--text-eyebrow); text-transform: uppercase; letter-spacing: .08em; color: var(--color-text-mute); margin: 16px var(--space-2); font-weight: var(--font-semibold); }
+.gl-navlist { display: flex; flex-direction: column; gap: 4px; }
+.gl-navrow { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); color: var(--color-text-dim); font-size: var(--text-sm); transition: color var(--duration-normal) var(--ease-out); }
+.gl-navrow:hover { color: var(--color-text); }
+.gl-navrow.is-active { color: var(--color-text); background: var(--color-surface-2); }
+/* 悬停滑动提亮块样式在全站共享层 layout.css（.gl-glow）；此处只声明宿主定位 */
+.gl-left__scroll, .gl-left__fixed { position: relative; }
+.gl-navrow__ic { flex: none; width: 24px; height: 24px; display: grid; place-items: center; color: var(--color-text-mute); background: var(--color-surface-soft); border-radius: var(--radius-sm); }
+.gl-navrow__ic .gl-ic { width: 16px; height: 16px; }
+.gl-navrow__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gl-navrow__count { flex: none; font-size: var(--text-meta); color: var(--color-text-mute); background: var(--color-surface-soft); border-radius: var(--radius-xs); padding: 4px 8px; }
+.gl-navdiv { height: 1px; background: var(--color-border); margin: var(--space-3) var(--space-2); }

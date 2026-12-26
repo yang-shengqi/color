@@ -1,0 +1,135 @@
+/* ============================================================
+ * glcss · components/console.css —— 控制台真实控件样式（组件层）
+ * 令牌驱动，无硬编码；控件类型：select / range / toggle / color / colorArray / text
+ * ============================================================ */
+@layer components {
+  .gl-console__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3) var(--space-5); }
+  .gl-console__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
+  .gl-cell { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--ctrl-height); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); height: 44px; padding: 0 12px; transition: border-color var(--duration-normal) var(--ease-out), background var(--duration-normal) var(--ease-out); }
+  .gl-cell:hover { border-color: var(--color-border-hover); background: var(--color-surface-2); }
+  .gl-cell__label { color: var(--color-text-dim); font-size: var(--text-sm); white-space: nowrap; }
+  .gl-cell__ctrl { display: flex; align-items: center; gap: var(--space-2); min-width: 0; flex: 1; justify-content: flex-end; font-size: var(--text-meta); color: var(--color-text); font-variant-numeric: tabular-nums; }
+  .gl-cell.is-disabled { opacity: .4; pointer-events: none; }
+  .gl-cell--slider { grid-column: 1 / -1; }
+  .gl-cell--span2 { grid-column: span 2; }
+
+  /* select（自定义下拉触发器：裸文字，无背景框；弹层复用 .gl-menu 不改样式） */
+  .gl-select {
+    display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--space-1);
+    min-width: 0; max-width: 100%;
+    background: transparent; color: var(--color-text);
+    border: none; border-radius: var(--radius-sm);
+    padding: .25rem .1rem; font-size: var(--text-sm); line-height: 1.3; cursor: pointer;
+    transition: color var(--duration-fast) var(--ease-standard);
+  }
+  .gl-select:hover { color: var(--color-primary); }
+  .gl-select:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .gl-select__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gl-select__chev { display: inline-flex; color: var(--color-text-mute); flex: none; transition: transform var(--duration-fast) var(--ease-standard); }
+  .gl-select[aria-expanded="true"] .gl-select__chev { transform: rotate(180deg); }
+  .gl-select__menu { flex-direction: column; align-items: stretch; max-height: 16rem; overflow-y: auto; }
+  .gl-select__menu .gl-menu__item { text-align: left; width: 100%; }
+
+  /* range（全自定义：input 给足高度 + 独立轨道 + 居中 thumb，恰好 1 个滑块） */
+  .gl-cell__rangewrap { display: inline-flex; align-items: center; gap: var(--space-2); width: 100%; }
+  .gl-cell__range {
+    -webkit-appearance: none; appearance: none;
+    flex: 1; min-width: 0; max-width: none; height: 20px; background: transparent; cursor: pointer; outline: none;
+  }
+  .gl-cell__range::-webkit-slider-runnable-track { height: 4px; border-radius: var(--radius-full); background: var(--color-surface-3); }
+  .gl-cell__range::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; margin-top: -5px;
+    width: 14px; height: 14px; border-radius: 50%; border: none;
+    background: var(--color-primary); box-shadow: var(--shadow-knob);
+    transition: transform var(--duration-fast) var(--ease-spring);
+  }
+  .gl-cell__range:active::-webkit-slider-thumb { transform: scale(1.15); }
+  .gl-cell__range::-moz-range-track { height: 4px; border-radius: var(--radius-full); background: var(--color-surface-3); }
+  .gl-cell__range::-moz-range-thumb { width: 14px; height: 14px; border: none; border-radius: 50%; background: var(--color-primary); box-shadow: var(--shadow-knob); }
+  .gl-cell__range:focus-visible::-webkit-slider-thumb { box-shadow: var(--focus-ring); }
+  .gl-cell__val { font-size: var(--text-sm); color: var(--color-text-mute); min-width: 2.5rem; text-align: right; font-variant-numeric: tabular-nums; }
+  /* 可输入数值框（滑杆后面） */
+  .gl-cell__rangeval { width: 3.6rem; flex: none; -moz-appearance: textfield; appearance: textfield; background: var(--color-surface-2); color: var(--color-text); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm); padding: .3rem .35rem; font-size: var(--text-sm); text-align: center; font-family: var(--font-mono); }
+  .gl-cell__rangeval::-webkit-outer-spin-button, .gl-cell__rangeval::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .gl-cell__rangeval:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+  .gl-cell__rangeunit { font-size: var(--text-sm); color: var(--color-text-mute); flex: none; }
+
+  /* toggle */
+  .gl-cell__switch { position: relative; display: inline-flex; cursor: pointer; }
+  .gl-cell__switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .gl-cell__track { width: 2.25rem; height: 1.25rem; border-radius: var(--radius-full); background: var(--color-surface-3); border: var(--border-width) solid var(--color-border); transition: background var(--duration-fast) var(--ease-standard); }
+  .gl-cell__thumb { position: absolute; top: .1875rem; left: .1875rem; width: .875rem; height: .875rem; border-radius: 50%; background: var(--color-text-dim); transition: transform var(--duration-fast) var(--ease-spring), background var(--duration-fast); }
+  .gl-cell__switch input:checked + .gl-cell__track { background: var(--color-primary); border-color: transparent; }
+  .gl-cell__switch input:checked + .gl-cell__track .gl-cell__thumb { transform: translateX(1rem); background: var(--color-primary-ink); }
+  .gl-cell__switch input:focus-visible + .gl-cell__track { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+  /* color */
+  .gl-cell__color { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; flex-wrap: wrap; }
+  .gl-cell__colorsw { width: 1.75rem; height: 1.75rem; padding: 0; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm); background: none; cursor: pointer; }
+  .gl-cell__colorsw::-webkit-color-swatch-wrapper { padding: 2px; }
+  .gl-cell__colorsw::-webkit-color-swatch { border: none; border-radius: var(--radius-xs); }
+  .gl-cell__colorhex { width: 5.5rem; min-width: 0; flex-shrink: 1; background: var(--color-surface-2); color: var(--color-text); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm); padding: .3rem .5rem; font-size: var(--text-sm); font-family: var(--font-mono); }
+  .gl-cell__colorhex:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+
+  /* colorArray */
+  .gl-cell__colors { display: inline-flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; }
+  .gl-cell__coloradd, .gl-cell__colorsub, .gl-cell__colorcopy { width: 1.75rem; height: 1.75rem; border: var(--border-width) dashed var(--color-border-strong); border-radius: var(--radius-sm); background: none; color: var(--color-text-dim); font-size: var(--text-base); line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+  .gl-cell__coloradd:hover, .gl-cell__colorsub:hover:not(:disabled), .gl-cell__colorcopy:hover { color: var(--color-text); border-color: var(--color-border-hover); }
+  .gl-cell__coloradd:disabled, .gl-cell__colorsub:disabled, .gl-cell__coloradd.is-off, .gl-cell__colorsub.is-off { opacity: .3; cursor: not-allowed; border-style: solid; }
+
+  /* text */
+  .gl-cell__text { width: 100%; max-width: 16rem; background: var(--color-input); color: var(--color-text); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm); padding: .35rem .6rem; font-size: var(--text-sm); }
+  .gl-cell__text:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+  /* textarea：默认裸文字（无背景框，靠右，单行省略），聚焦才出编辑框；画布始终取完整值 */
+  .gl-cell__textarea { width: 100%; max-width: none; height: 2.4rem; resize: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: transparent; color: var(--color-text); border: none; border-radius: var(--radius-sm); padding: .35rem .1rem; text-align: right; font-size: var(--text-sm); font-family: inherit; line-height: 1.6; transition: color var(--duration-fast) var(--ease-standard); }
+  .gl-cell__textarea:hover { color: var(--color-primary); }
+  .gl-cell__textarea:focus { white-space: normal; overflow: auto; height: auto; min-height: 2.4rem; line-height: 1.4; text-align: left; background: var(--color-surface-2); border: var(--border-width) solid var(--color-border); padding: .35rem .6rem; }
+  .gl-cell__textarea:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+  /* pad4（四向外边距 + 联动） */
+  .gl-cell__pad4 { display: flex; align-items: center; gap: var(--space-2); width: 100%; }
+  .gl-cell__pad4-link { flex: none; width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-2); color: var(--color-text-mute); cursor: pointer; transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), background var(--duration-fast) var(--ease-standard); }
+  .gl-cell__pad4-link:hover { color: var(--color-text); }
+  .gl-cell__pad4-link.is-on { color: var(--color-primary-ink); background: var(--color-primary); border-color: var(--color-primary); }
+  .gl-cell__pad4-grid { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .gl-cell__pad4-cell { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+  .gl-cell__pad4-lab { font-size: var(--text-2xs); color: var(--color-text-mute); line-height: 1; text-align: center; }
+  .gl-cell__pad4-inp { width: 100%; min-width: 0; -moz-appearance: textfield; appearance: textfield; background: var(--color-surface-2); color: var(--color-text); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm); padding: .45rem .25rem; font-size: var(--text-sm); text-align: center; font-family: var(--font-mono); }
+  .gl-cell__pad4-inp::-webkit-outer-spin-button, .gl-cell__pad4-inp::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .gl-cell__pad4-inp:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+
+  /* nineDir（九点方向） */
+  .gl-cell__nine { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 54px; }
+  .gl-cell__nine-dot { aspect-ratio: 1 / 1; padding: 0; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-xs); background: var(--color-surface-2); cursor: pointer; transition: background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
+  .gl-cell__nine-dot:hover { border-color: var(--color-border-hover); }
+  .gl-cell__nine-dot.is-active { background: var(--color-primary); border-color: transparent; }
+  .gl-cell__nine-dot:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .gl-cell__nine--menu { width: 108px; gap: 4px; }
+  .gl-dirmenu { padding: 8px; }
+
+  /* button（动作按钮：随机/换一组等）—— 与下拉一致，裸文字无边框，全局统一 */
+  .gl-cell__btn { padding: .25rem .1rem; border: none; border-radius: var(--radius-sm); background: transparent; color: var(--color-text); font-size: var(--text-sm); line-height: 1.3; cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-1); transition: color var(--duration-fast) var(--ease-standard); }
+  .gl-cell__btn:hover { color: var(--color-primary); }
+  .gl-cell__btn:active { transform: translateY(1px); }
+  .gl-cell__btn--ghost { background: transparent; }
+  .gl-cell__btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+  @media (max-width: 1024px) { .gl-console__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .gl-console__grid { grid-template-columns: minmax(0, 1fr); } }
+
+  /* 导出页签：无内容的语言置灰不可点（系统层规则） */
+  .gl-export__tabs button.is-disabled { opacity: .35; cursor: not-allowed; }
+
+  /* 禁用/到顶态：红色禁止光标（仅“真不能点”处：导出空语言页签、色彩到上限）。
+     分类 tab 灰 = 功能开关未开，用默认光标，不显示红色禁止 */
+  .gl-export__tabs button.is-disabled,
+  .gl-cell__coloradd:disabled, .gl-cell__colorsub:disabled,
+  .gl-cell__coloradd.is-off, .gl-cell__colorsub.is-off { cursor: not-allowed; }
+  .gl-ctabs button:disabled { cursor: default; }
+
+  /* upload 图片上传控件 */
+  .gl-cell__upload { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+  .gl-cell__uploadbtn { height: var(--ctrl-height); padding: 0 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-2); color: var(--color-text); font-size: var(--text-sm); cursor: pointer; white-space: nowrap; }
+  .gl-cell__uploadbtn:hover { background: var(--color-surface-3); border-color: var(--color-border-hover); }
+  .gl-cell__uploadname { font-size: var(--text-xs); color: var(--color-text-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 90px; }
+
+}

@@ -1,0 +1,28 @@
+/* ============================================================
+ * glcss · components/menu.css —— 统一下拉/菜单皮肤（全站唯一）
+ * 所有自定义下拉/分段菜单都用 .gl-menu：深色圆角容器 + 选中高亮块 + 灰字项。
+ * 原生 <select> 仍走 .gl-cell__select；本件用于 shot/record、nineDir、未来自定义下拉等。
+ * 令牌驱动，亮暗自适应。
+ * ============================================================ */
+@layer components {
+  .gl-menu {
+    display: inline-flex; align-items: center; gap: var(--space-1);
+    padding: var(--space-1); background: var(--color-surface);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
+    border: var(--border-width) solid var(--color-border-soft);
+  }
+  .gl-menu--popup { position: fixed; z-index: var(--z-menu); flex-direction: column; align-items: stretch; min-width: 168px; gap: 2px; }
+  .gl-menu--popup .gl-menu__item { width: 100%; text-align: left; }
+
+  .gl-menu__item {
+    padding: .5rem 1rem; border: none; border-radius: var(--radius-sm);
+    background: none; color: var(--color-text-dim);
+    font-size: var(--text-sm); line-height: 1.3; white-space: nowrap; cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+  }
+  .gl-menu__item:hover { color: var(--color-text); background: transparent; }
+  .gl-menu__item.is-active { color: var(--color-text); background: var(--color-surface-3); }
+  .gl-menu__item:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+  @media (prefers-reduced-motion: reduce) { .gl-menu__item { transition: none; } }
+}

@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>色彩引擎 · OKLCH 感知调色与配色方案</title>
+<meta name="description" content="基于 OKLCH 感知色彩的一体化调色引擎：导入图片取主色、五档明度阶梯、经典配色方案、色库检索、光泽渐变、WCAG 2.2 对比度校验，一键导出。零依赖、断网可跑。">
+<link rel="icon" href="images/favicon.svg">
+  <link rel="stylesheet" href="css/glcss/system/main.css">
+  <link rel="stylesheet" href="css/glcss/color.css">
+  <link rel="stylesheet" href="css/oc-custom.css">
+</head>
+<body>
+  <!-- 导航条 + 内联菜单 + 搜索 + 昼夜切换 -->
+  <header class="oc-nav">
+    <a class="oc-nav__logo" href="#">
+      <span class="oc-mark" aria-hidden="true"><svg viewBox="0 0 80 80"><rect class="frame" x="10" y="10" width="60" height="60"/><circle class="dot" cx="40" cy="10" r="6"/><text class="letter" x="40" y="41">C</text></svg></span>
+      OKLCH 色彩引擎
+    </a>
+    <nav class="oc-nav__menu" aria-label="主导航"> <a href="#top">首页</a>
+      <a href="#library">色库</a>
+      <a href="#import">导入取色</a>
+      <a href="#ladder">明度阶梯</a>
+      <a href="#harmony">配色方案</a>
+      <a href="#visual">主视觉</a>
+    </nav>
+    <div class="oc-nav__right">
+      <div class="oc-search">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        <input type="search" placeholder="搜索功能…" aria-label="搜索本页功能">
+      </div>
+      <button class="oc-iconbtn" data-act="theme" aria-label="昼夜切换" title="昼夜切换">
+        <svg class="oc-ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="oc-ic-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a6.5 6.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <button class="oc-iconbtn oc-burger" data-act="menu" aria-label="菜单" title="菜单">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero：极光 WebGL（沿用引擎，仅改文案） -->
+  <section class="oc-hero" id="top">
+    <div class="oc-hero__aurora" aria-hidden="true"></div>
+    <div class="oc-hero__cross" aria-hidden="true"></div>
+    <div class="oc-hero__scrim" aria-hidden="true"></div>
+    <div class="oc-hero__inner">
+      <div class="oc-hero__split">
+        <div class="oc-hero__copy">
+          <span class="oc-hero__badge">OKLCH · 感知色彩 · 零依赖</span>
+          <h1 class="oc-hero__title">以 <span class="g">OKLCH</span> 为核心的一体化调色引擎</h1>
+          <p class="oc-hero__sub">拖动下面的色相 / 彩度 / 明度——极光、标题渐变、五档色阶实时联动。导入图片取主色、配色方案、色库、WCAG 校验，断网可跑、一键导出。</p>
+          <div class="oc-hero__actions">
+            <a class="oc-btn oc-btn--fill" href="#import">开始调色 →</a>
+            <a class="oc-btn oc-btn--ghost" href="#visual">看主视觉</a>
+          </div>
+        </div>
+        <!-- 3D 调色卡片（复用首页 hero 引擎卡：滑杆 + 5 档色阶 + 3D 悬停 + 跟随光/边框光） -->
+        <aside class="oc-engine" aria-label="OKLCH 色彩引擎">
+          <span class="oc-engine__glare" aria-hidden="true"></span>
+          <div class="oc-engine__head">
+            <span class="oc-engine__name"><i class="live" aria-hidden="true"></i>OKLCH ENGINE</span>
+            <span class="oc-engine__read" data-read>oklch(0.70 0.15 162°)</span>
+          </div>
+          <div class="oc-engine__ctrl">
+            <label for="hh-hue">色相</label>
+            <input class="oc-range oc-range--hue" id="hh-hue" type="range" min="0" max="360" step="1" value="162">
+            <span class="oc-engine__val" data-val="hue">162°</span>
+          </div>
+          <div class="oc-engine__ctrl">
+            <label for="hh-chroma">彩度</label>
+            <input class="oc-range" id="hh-chroma" type="range" min="0" max="0.32" step="0.01" value="0.19">
+            <span class="oc-engine__val" data-val="chroma">0.19</span>
+          </div>
+          <div class="oc-engine__ctrl">
+            <label for="hh-light">明度</label>
+            <input class="oc-range" id="hh-light" type="range" min="0.40" max="0.85" step="0.01" value="0.70">
+            <span class="oc-engine__val" data-val="light">0.70</span>
+          </div>
+          <div class="oc-engine__presets" role="group" aria-label="配色预设"> <button type="button" class="oc-chip is-active" data-hue="162" data-chroma="0.19" data-light="0.64" data-spec="[[123,0.51],[0,0.82],[123,0.51]]">紫电</button> <button type="button" class="oc-chip" data-hue="205" data-chroma="0.19" data-light="0.64" data-spec="[[123,0.51],[0,0.82],[123,0.51]]">青澜</button> <button type="button" class="oc-chip" data-hue="335" data-chroma="0.2" data-light="0.64" data-spec="[[123,0.51],[0,0.82],[123,0.51]]">绯霞</button> <button type="button" class="oc-chip" data-hue="25" data-chroma="0.19" data-light="0.64" data-spec="[[123,0.51],[0,0.82],[123,0.51]]">橙晖</button> <button type="button" class="oc-chip" data-hue="70" data-chroma="0.17" data-light="0.72" data-spec="[[123,0.51],[0,0.82],[123,0.51]]">鎏金</button> </div>
+          <div class="oc-engine__ladder" role="group" aria-label="五档明度色卡（点击复制）">
+            <span class="oc-engine__lad-cap">五档明度色卡 · 点击复制</span>
+            <div class="oc-engine__lad-grid"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 数据小卡（按色彩页数据） -->
+  <div class="oc-wrap">
+    <section class="gl-tool-sec oc-stats" aria-label="引擎数据">
+      <div class="oc-stat"><span class="oc-stat__n">5</span><span class="oc-stat__l">档感知明度阶梯</span></div>
+      <div class="oc-stat"><span class="oc-stat__n">6</span><span class="oc-stat__l">大经典配色规则</span></div>
+      <div class="oc-stat"><span class="oc-stat__n">2.2</span><span class="oc-stat__l">WCAG 对比度校验</span></div>
+      <div class="oc-stat"><span class="oc-stat__n">100%</span><span class="oc-stat__l">本地离线运行</span></div>
+    </section>
+
+    <!-- 为什么选 OKLCH（1x4） -->
+    <section class="gl-tool-sec" id="why" aria-label="为什么选 OKLCH">
+      <div class="cl-r1-head"><h2 class="cl-r1-title">为什么选 OKLCH</h2><p class="cl-r1-desc">比 HSL 更贴近人眼感知，比 HEX 更可控——调色的现代标准。</p></div>
+      <div class="oc-why-inner"><div class="oc-why">
+        <div class="oc-why__item"><span class="oc-why__ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></span><div class="oc-why__t">感知均匀</div><p class="oc-why__d">明度按人眼等距分布，改 L 值不再出现「看着没变/突然变暗」的跳变。</p></div>
+        <div class="oc-why__item"><span class="oc-why__ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18"/></svg></span><div class="oc-why__t">色域更广</div><p class="oc-why__d">覆盖更多鲜艳色彩，超出色域自动钳制，不溢出、不发灰。</p></div>
+        <div class="oc-why__item"><span class="oc-why__ic"><svg viewBox="0 0 24 24"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg></span><div class="oc-why__t">直觉可控</div><p class="oc-why__d">色相、彩度、明度三条轴彼此独立，想要什么调什么，所见即所得。</p></div>
+        <div class="oc-why__item"><span class="oc-why__ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 6-7 9-4-3-7-5-7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><div class="oc-why__t">可访问性</div><p class="oc-why__d">内置 WCAG 2.2 对比度检测与一键修正，配色既好看又达标。</p></div>
+      </div></div>
+    </section>
+
+    <!-- 功能区（Stage 2 逐个接入色彩引擎，先给苹果卡片外壳） -->
+    <section class="gl-tool-sec" id="library">
+      <div class="cl-r1-head"><h2 class="cl-r1-title">精选色库</h2><p class="cl-r1-desc">先挑一组喜欢的颜色作为起点——色系 × 色库 × 排序三重筛选，点击任意色卡即用作主色并复制 HEX，全站联动。</p></div>
+      
+        <div class="clv-filters">
+          <div class="clv-fgrp"><span class="cl-bar__lab">色系</span><div class="gl-tabbar cl-libtabs" id="clFamTabs"></div></div>
+          <div class="clv-fgrp"><span class="cl-bar__lab">色库</span><div class="gl-tabbar cl-libtabs" id="clLibTabs"></div></div>
+          <div class="clv-fgrp"><span class="cl-bar__lab">排序</span><div class="gl-tabbar cl-libtabs" id="clSortTabs"></div></div>
+        </div>
+        <div class="cl-libgrid" id="clLibGrid"></div>
+        <div class="gl-gridpager" id="clLibPager" hidden></div>
+      
+    </section>
+
+    <section class="gl-tool-sec" id="import">
+      <div class="cl-r1-head"><h2 class="cl-r1-title">导入图片</h2><p class="cl-r1-desc">拖入、选择或粘贴一张图片，自动提取占比最高的主色，并锁定它的色相与彩度，展开成明度 / 灰度阶梯。图片只在浏览器内解析，不会上传。</p></div>
+      
+        <div class="cl-drop" id="clDrop" role="button" tabindex="0" aria-label="导入图片">
+          <div class="cl-drop__ic"><svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+          <div class="cl-drop__t">把图片拖到这里</div>
+          <div class="cl-drop__hint">也可以点击选择本地文件，或按 Ctrl / ⌘ + V 粘贴剪贴板里的截图。</div>
+          <div class="cl-drop__btns"><button type="button" class="oc-btn oc-btn--fill" id="clUpload">选择图片</button></div>
+        </div>
+        <input type="file" id="clFile" accept="image/*" hidden>
+      
+    </section>
+
+    <section class="gl-tool-sec" id="analysis">
+      <div class="cl-r1-head"><h2 class="cl-r1-title">色彩分析</h2><p class="cl-r1-desc">上传后图片自动进入这里：左侧预览原图，右侧「色彩分布 · 前五」按占比排列主色——单击复制、点「设为主色」全站联动。</p></div>
+      
+        <div class="cl-loaded" id="clLoaded">
+          <div class="cl-loaded__img">
+            <div class="cl-loaded__view"><img id="clPreviewBg" alt="" hidden><span class="cl-loaded__ph" id="clPreviewPh">请上传图片</span></div>
+            <div class="cl-img-cap"><span class="cl-file-name" id="clName">未命名</span><span class="cl-file-meta" id="clMeta">—</span></div>
+          </div>
+          <div class="cl-loaded__info">
+            <div class="cl-top5__tools"><button type="button" class="oc-btn oc-btn--ghost oc-btn--sm" id="clDemo">用示例图片试试</button><button type="button" class="oc-btn oc-btn--ghost oc-btn--sm" id="clClearTop5">清除</button></div>
+            <div class="cl-top5" id="clTop5"></div>
+          </div>
+        </div>
+      
+    </section>
+    <section class="gl-tool-sec" id="ladder">
+<div class="cl-r1-head"><h2 class="cl-r1-title">主色 明度阶梯 / 灰度阶梯</h2><p class="cl-r1-desc">上栏为以主色为线条色的网格演示（改线色＝改主色，全站联动，悬停点亮格子）；两条阶梯分列双卡，沿用首页 Hero 的色卡样式与悬停展开、点击复制。</p></div>
+
+<div class="cl-lad2">
+<div class="cl-lad2__top">
+<div class="cl-lad"><div class="cl-lad__head"><span class="cl-lad__title">明度阶梯 · 悬停展开 / 点击复制</span></div><div class="cl-lad__body cl-lad__body--hero" id="clLadLight"></div></div>
+<div class="cl-lad"><div class="cl-lad__head"><span class="cl-lad__title">灰度阶梯 · 点击复制</span></div><div class="cl-lad__body cl-lad__body--hero" id="clLadGray"></div></div>
+</div>
+<div class="cl-lad2__cap"><span class="cl-lad__title">主色配色演示</span></div>
+<div class="cl-lad2__canvas"><div class="cl-demo__canvas" id="gdCanvas"><div class="gd-inner"></div><div class="gd-hl" id="gdHl"><div class="gd-hl__cell" id="gdHlCell"></div></div></div></div>
+<div class="cl-demo__console" id="gdConsole"></div>
+</div>
+
+</section>
+<section class="gl-tool-sec" id="plaid">
+<div class="cl-r1-head"><h2 class="cl-r1-title">主色网格演示</h2><p class="cl-r1-desc">同一 plaid 双向条纹几何的明暗对照：主色底上，左卡压黑色条纹、右卡提白色条纹，±角度交叉 repeating 平铺，300vmax 大壳承接旋转与缩放，边缘永不露底。角度、宽度、间隔、旋转、缩放五参数同调两卡，主色变化同帧跟随。</p></div>
+
+<div class="cl-pd__grid">
+<div class="cl-harm__cell"><div class="cl-harm__face"><span class="cl-harm__tile"><span class="cl-pd__shell" id="clPdDark"></span></span></div><div class="cl-harm__meta"><span class="cl-harm__wlab">黑色 · 主色网格</span><span class="cl-harm__wrow">主色打底压暗纹，适合浅色主色的沉稳呈现。</span></div></div>
+<div class="cl-harm__cell"><div class="cl-harm__face"><span class="cl-harm__tile"><span class="cl-pd__shell" id="clPdLight"></span></span></div><div class="cl-harm__meta"><span class="cl-harm__wlab">白色 · 主色网格</span><span class="cl-harm__wrow">主色打底提亮纹，适合深色主色的通透呈现。</span></div></div>
+</div>
+<div class="cl-pd__console" id="clPdConsole"></div>
+<div class="cl-grad__cols" id="clPdCols">
+<div class="cl-grad__col"><pre class="cl-grad__code" id="clPdCodeDark" spellcheck="false"></pre><div class="cl-grad__acts"><button type="button" class="gl-btn gl-btn--primary gl-btn--sm" data-pcopy="dark">复制 CSS</button></div></div>
+<div class="cl-grad__col"><pre class="cl-grad__code" id="clPdCodeLight" spellcheck="false"></pre><div class="cl-grad__acts"><button type="button" class="gl-btn gl-btn--primary gl-btn--sm" data-pcopy="light">复制 CSS</button></div></div>
+</div>
+
+</section>
+<section class="gl-tool-sec" id="grad">
+<div class="cl-r1-head"><h2 class="cl-r1-title">主色渐变演示</h2><p class="cl-r1-desc">三种非常规渐变算法：极光按 OKLCH 明度排序叠加椭圆光斑（最亮高光、最暗铺底）；网格将色标沿圆周均布投射径向光斑；光泽以双段高光带模拟物理反光面。平滑过渡每 2% 插一枚 OKLCH 中间色，消除跨色相灰带；角度、缩放、X/Y 位移直接作用于合成层。</p></div>
+
+<div class="cl-grad__grid">
+<div class="cl-harm__cell"><div class="cl-harm__face"><span class="cl-harm__tile cl-grad__tile" id="clGradColor"></span></div><div class="cl-harm__meta"><span class="cl-harm__wlab">主色五档彩色明度渐变方案</span><span class="cl-harm__wrow">联动全局界面，应用于头图、主视觉焦点区的自动生成方案。</span></div></div>
+<div class="cl-harm__cell"><div class="cl-harm__face"><span class="cl-harm__tile cl-grad__tile" id="clGradGray"></span></div><div class="cl-harm__meta"><span class="cl-harm__wlab">主色五档灰度明度渐变方案</span><span class="cl-harm__wrow">基于规则算法生成的搭配方案，适用于次级卡片或背景烘托。</span></div></div>
+</div>
+<div class="cl-grad__console" id="clGradConsole"></div>
+<div class="cl-grad__cols">
+<div class="cl-grad__col"><pre class="cl-grad__code" id="clGradCodeColor" spellcheck="false"></pre><div class="cl-grad__acts"><button type="button" class="gl-btn gl-btn--primary gl-btn--sm" data-gcopy="color">复制 CSS</button></div></div>
+<div class="cl-grad__col"><pre class="cl-grad__code" id="clGradCodeGray" spellcheck="false"></pre><div class="cl-grad__acts"><button type="button" class="gl-btn gl-btn--primary gl-btn--sm" data-gcopy="gray">复制 CSS</button></div></div>
+</div>
+
+</section>
+    <section class="gl-tool-sec" id="harmony">
+      <div class="cl-r1-head"><h2 class="cl-r1-title">配色方案</h2><p class="cl-r1-desc">以主色为圆心，在 OKLCH 色相环上按经典关系旋转，一键衍生互补 / 类似 / 三角 / 分裂 / 四方配色；点击色块复制。</p></div>
+      
+        <div class="cl-metrics">
+          <div class="cl-metric cl-metric--main"><div class="cl-metric__k">主色</div><div class="cl-metric__v"><span class="cl-hex-chip" style="background:#10B981"></span><span id="clMetricHex">#10B981</span></div></div>
+          <div class="cl-metric"><div class="cl-metric__k">L 亮度</div><div class="cl-metric__v" id="clMetricL">—</div></div>
+          <div class="cl-metric"><div class="cl-metric__k">C 彩度</div><div class="cl-metric__v" id="clMetricC">—</div></div>
+          <div class="cl-metric"><div class="cl-metric__k">H 色相</div><div class="cl-metric__v" id="clMetricH">—</div></div>
+        </div>
+        <div class="clv-filters">
+          <div class="clv-fgrp"><span class="cl-bar__lab">主色</span><span class="cl-pick"><input type="color" class="cl-color-in" value="#10B981"><input type="text" class="cl-hex cl-hex-in" value="#10B981" spellcheck="false"></span><button type="button" class="cl-rand" id="clRand">随机</button></div>
+          <div class="clv-fgrp"><span class="cl-bar__lab">配色</span><div class="gl-tabbar cl-libtabs" id="clRules"></div></div>
+          <div class="clv-fgrp"><span class="cl-bar__lab">色库</span><div class="gl-tabbar cl-libtabs" id="clLibs"></div></div>
+        </div>
+        <div class="cl-harm" id="clHarm"></div>
+        
+      
+    </section>
+<section class="gl-tool-sec" id="vordemo"><div class="cl-r1-head"><div class="cl-r1-txt"><h2 class="cl-r1-title">配色方案演示</h2><p class="cl-r1-desc">上方色卡的每个颜色会自动流入这张 Voronoi 细胞画布，实时演示这套配色用作背景／主视觉时的观感——扭曲、缝隙、速度、缩放、旋转、画质均可即时调节；更换配色规则或调整主色，画面同帧跟随。悬停提亮所在细胞，离屏或离开页面自动暂停／释放 WebGL。</p></div></div><div class="cl-harm-vor">
+          <div class="cl-harm-vor__canvas"><canvas id="vorCanvas"></canvas></div>
+          <div class="cl-harm-vor__console" id="vorConsole"></div>
+        </div></section>
+    
+    
+    <section class="gl-tool-sec" id="visual">
+      <div class="cl-r1-head"><h2 class="cl-r1-title">主视觉</h2><p class="cl-r1-desc">把当前主色落到真实首屏：左上切设备看响应式，右上工具栏可全屏/刷新/截图/录像，控制台调渐变模式与开关。</p></div>
+      
+        
+        <div class="gl-editor" id="editor">
+          <div class="gl-canvaswrap">
+            <div class="gl-tb">
+              <div class="gl-tb__group gl-tb__group--dev">
+                <button aria-label="全屏" class="gl-tb__btn" data-act="fullscreen" title="全屏"><svg class="gl-ic"><use href="#i-maximize"/></svg></button>
+                <button aria-label="电脑·满画布" class="gl-tb__btn is-active" data-device="browser" title="电脑·满画布"><svg class="gl-ic"><use href="#i-monitor"/></svg></button>
+                <button aria-label="笔记本·真实边框" class="gl-tb__btn" data-device="laptop" title="笔记本·真实边框"><svg class="gl-ic"><use href="#i-laptop"/></svg></button>
+                <button aria-label="iPad·真实边框" class="gl-tb__btn" data-device="tablet" title="iPad·真实边框"><svg class="gl-ic"><use href="#i-tablet"/></svg></button>
+                <button aria-label="手机·真实边框" class="gl-tb__btn" data-device="phone" title="手机·真实边框"><svg class="gl-ic"><use href="#i-smartphone"/></svg></button>
+              </div>
+              <div class="gl-tb__group">
+                <button aria-label="检测本机动画" class="gl-tb__btn" data-act="detect" title="检测本机动画"><svg class="gl-ic"><use href="#i-spark"/></svg><span class="gl-tb__badge" id="animBadge"></span></button>
+                <button aria-label="暂停/播放动画" class="gl-tb__btn" data-act="pause" title="暂停/播放动画"><span class="ic-pause"><svg class="gl-ic"><use href="#i-pause"/></svg></span><span class="ic-play"><svg class="gl-ic"><use href="#i-play"/></svg></span></button>
+                <button aria-label="刷新" class="gl-tb__btn" data-act="refresh" title="重播动画 · 重新适配尺寸"><svg class="gl-ic"><use href="#i-refresh"/></svg></button>
+                <button aria-label="截图" class="gl-tb__btn" data-act="shot" title="截图"><svg class="gl-ic"><use href="#i-camera"/></svg></button>
+                <button aria-label="录像" class="gl-tb__btn" data-act="record" title="录像"><svg class="gl-ic"><use href="#i-video"/></svg></button>
+              </div>
+            </div>
+            <div class="gl-canvas16" id="canvas16" data-device="browser">
+              <div class="gl-viewport">
+                <div class="gl-device" id="device" data-device="browser">
+                  <div class="gl-titlebar"><span class="d r"></span><span class="d y"></span><span class="d g"></span><span class="addr">glcss.app</span></div>
+                  <div class="gl-screen">
+                    <div class="cl-canvas gl-canvas" id="clCanvas"></div>
+                  </div>
+                </div>
+              </div>
+              <span class="gl-live"><i></i>LIVE</span>
+              <span class="gl-size-tag" id="sizeTag">—</span>
+            </div>
+          </div>
+        </div><!-- /gl-editor -->
+      
+    </section>
+    <section class="gl-tool-sec" id="cons">
+
+      
+      <div class="gl-console">
+        <div class="gl-console__head"><div class="gl-block-h">控制台</div><span style="display:inline-flex;gap:8px"><button class="gl-btn gl-btn--sm" id="clConsoleRand" aria-label="随机取色"><svg class="gl-ic"><use href="#i-spark"/></svg>随机</button><button class="gl-btn gl-btn--sm" data-act="reset" aria-label="重置所有参数"><svg class="gl-ic"><use href="#i-refresh"/></svg>重置</button></span></div>
+        <div class="gl-tabbar gl-ctabs"></div>
+        <div class="gl-console__grid" id="clGrid"></div>
+      </div>
+    
+    </section>
+    <section class="gl-tool-sec" id="exp">
+
+      
+      <div class="gl-export">
+        <div class="gl-export__head">
+          <div class="gl-tabbar gl-export__tabs"><button type="button" class="is-active" data-lang="html">HTML</button><button type="button" data-lang="css">CSS</button><button type="button" data-lang="js">JS</button><button type="button" data-lang="all">ALL</button></div>
+          <button type="button" class="gl-btn gl-btn--sm" data-act="copy" aria-label="复制代码"><svg class="gl-ic"><use href="#i-copy"/></svg><span class="gl-export__copy-label">复制代码</span></button>
+        </div>
+        <pre class="gl-export__code" id="clExportCode"></pre>
+      </div>
+    
+    </section>
+<section class="gl-tool-sec" id="wcagsec">
+      <div class="cl-r1-head"><h2 class="cl-r1-title">WCAG 2.2 检测结果</h2><p class="cl-r1-desc">主色对比矩阵 + 配色方案逐色检测，实时标注 AAA / AA / 3:1；不达标时一键换达标色（全站联动）。</p></div>
+      <div id="wcagPanel"></div>
+    </section>
+  </div>
+
+  <!-- 页脚（首页样式 + 色彩页内容） -->
+  <footer class="oc-footer">
+    <div class="oc-footer__brand">
+      <div class="oc-footer__logo">
+        <span class="oc-mark" aria-hidden="true"><svg viewBox="0 0 80 80"><rect class="frame" x="10" y="10" width="60" height="60"/><circle class="dot" cx="40" cy="10" r="6"/><text class="letter" x="40" y="41">C</text></svg></span>
+        <span class="oc-footer__name">OKLCH 色彩引擎</span>
+      </div>
+      <p class="oc-footer__tag">以 OKLCH 感知色彩为核心的一体化调色引擎。导入取色、明度阶梯、配色方案、色库、光泽渐变、WCAG 校验，纯前端离线、一键导出。</p>
+    </div>
+    <nav class="oc-footer__col" aria-label="功能">
+      <span class="oc-footer__h">功能</span>
+      <a class="oc-footer__a" href="#import">导入取色</a>
+      <a class="oc-footer__a" href="#ladder">明度阶梯</a>
+      <a class="oc-footer__a" href="#harmony">配色方案</a>
+      <a class="oc-footer__a" href="#library">色库</a>
+      <a class="oc-footer__a" href="#visual">主视觉</a>
+    </nav>
+    <nav class="oc-footer__col" aria-label="关于">
+      <span class="oc-footer__h">关于</span>
+      <a class="oc-footer__a" href="#why">为什么选 OKLCH</a>
+      <a class="oc-footer__a" href="#top">回到顶部</a>
+    </nav>
+  </footer>
+  <div class="oc-copy">© 2026 OKLCH 色彩引擎 · 零依赖 · 断网可跑 · 保留所有权利</div>
+
+  <script src="js/00-ns.js"></script>
+<script src="js/math.js"></script>
+<script src="js/oklch.js"></script>
+<script src="js/data-names.js"></script>
+<script src="js/data-fams.js"></script>
+<script src="js/data-schemes.js"></script>
+<script src="js/data-sorts.js"></script>
+<script src="js/names.js"></script>
+<script src="js/ds.js"></script>
+<script src="js/state.js"></script>
+<script src="js/palette.js"></script>
+<script src="js/palettes.js"></script>
+<script src="js/sys-toast.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/search.js"></script>
+<script src="js/aurora.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/hero-fx.js"></script>
+<script src="js/sys-tabs.js"></script>
+<script src="js/sys-pager.js"></script>
+<script src="js/libs-tabs.js"></script>
+<script src="js/libs-grid.js"></script>
+<script src="js/browse.js"></script>
+<script src="js/demo-img.js"></script>
+<script src="js/extract.js"></script>
+<script src="js/analysis.js"></script>
+<script src="js/lad.js"></script>
+<script src="js/wcag.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/harm.js"></script>
+<script src="js/grid-demo.js"></script>
+<script src="js/grad-demo.js"></script>
+<script src="js/plaid-demo.js"></script>
+<script src="js/voronoi.js"></script>
+<script src="js/harmony-vor.js"></script>
+<script src="js/wcag-panel.js"></script>
+<script src="js/90-boot.js"></script>
+<script src="js/05-aliases.js"></script>
+<script src="js/b4-core-tokens.js"></script>
+<script src="js/b4-core-text.js"></script>
+<script src="js/b4-core-spotlight.js"></script>
+<script src="js/b4-core-spark.js"></script>
+<script src="js/b4-core-animations.js"></script>
+<script src="js/b4-core-gradient.js"></script>
+<script src="js/b4-core-border-light.js"></script>
+<script src="js/b4-core-mask.js"></script>
+<script src="js/b4-core-grain.js"></script>
+<script src="js/b4-core-shadow.js"></script>
+<script src="js/b4-core-tilt.js"></script>
+<script src="js/b4-core-badge.js"></script>
+<script src="js/b4-core-button.js"></script>
+<script src="js/b4-core-brand.js"></script>
+<script src="js/b4-core-pattern.js"></script>
+<script src="js/b4-core-text-anim.js"></script>
+<script src="js/b4-core-module.js"></script>
+<script src="js/b4-core-registry.js"></script>
+<script src="js/b4-core-icons.js"></script>
+<script src="js/b4-facet-_shared.js"></script>
+<script src="js/b4-facet-bg.js"></script>
+<script src="js/b4-facet-gradient.js"></script>
+<script src="js/b4-facet-mask.js"></script>
+<script src="js/b4-facet-noise.js"></script>
+<script src="js/b4-facet-pattern.js"></script>
+<script src="js/b4-facet-shadow.js"></script>
+<script src="js/b4-facet-spot.js"></script>
+<script src="js/b4-facet-hover.js"></script>
+<script src="js/b4-facet-title.js"></script>
+<script src="js/b4-facet-desc.js"></script>
+<script src="js/b4-facet-badge.js"></script>
+<script src="js/b4-facet-button.js"></script>
+<script src="js/b4-ctrl-_base.js"></script>
+<script src="js/b4-ctrl-range.js"></script>
+<script src="js/b4-ctrl-select.js"></script>
+<script src="js/b4-ctrl-color.js"></script>
+<script src="js/b4-ctrl-colorArray.js"></script>
+<script src="js/b4-ctrl-text.js"></script>
+<script src="js/b4-ctrl-textarea.js"></script>
+<script src="js/b4-ctrl-toggle.js"></script>
+<script src="js/b4-ctrl-button.js"></script>
+<script src="js/b4-ctrl-buttonList.js"></script>
+<script src="js/b4-ctrl-dirMenu.js"></script>
+<script src="js/b4-ctrl-nineDir.js"></script>
+<script src="js/b4-ctrl-pad4.js"></script>
+<script src="js/b4-ctrl-upload.js"></script>
+<script src="js/b4-ctrl-index.js"></script>
+<script src="js/b4-console.js"></script>
+<script src="js/b4-canvas.js"></script>
+<script src="js/b4-link.js"></script>
+<script src="js/b4-state.js"></script>
+<script src="js/b4-mvconsole.js"></script>
+<script src="js/b4-export.js"></script>
+<script src="js/b4-shot.js"></script>
+<script src="js/b4-toolbar.js"></script>
+<script src="js/b4-browsepanel.js"></script>
+<script src="js/b4-pickers.js"></script>
+<script src="js/b4-bridge.js"></script>
+<script src="js/b4-color.js"></script>
+<script src="js/b4-facet-_shared.js"></script>
+<script src="js/b4-ctrl-_base.js"></script>
+<script src="js/b4-ctrl-colorArray.js"></script>
+<script src="js/b4-ctrl-buttonList.js"></script>
+<script src="js/b4-ctrl-dirMenu.js"></script>
+<script src="js/b4-ctrl-nineDir.js"></script>
+<script src="js/b4-facet-_shared.js"></script>
+<script src="js/b4-ctrl-_base.js"></script>
+<script src="js/b4-ctrl-colorArray.js"></script>
+<script src="js/b4-ctrl-buttonList.js"></script>
+<script src="js/b4-ctrl-dirMenu.js"></script>
+<script src="js/b4-ctrl-nineDir.js"></script>
+<script src="js/oc-spark.js"></script>
+</body>
+</html>

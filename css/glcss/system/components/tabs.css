@@ -1,0 +1,47 @@
+/* ============================================================
+ * glcss · components/tabs.css —— 统一页签组件（导出/说明书/控制台/工具页共用一套）
+ * 一个关注点一个文件；字号/圆角走令牌。布局/间距数值 4 的倍数（focus outline 豁免）。
+ * 手机端统一形态：[当前页签][更多▾]（控制台多一个[重置]）平分剩余空间；其余页签收进下拉浮层。
+ * 浮层零新增 DOM 层（bar > button 两层不变）：JS 写 --i/--drop-h，::before 作面板背景。
+ * ============================================================ */
+.gl-tabbar { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; background: var(--color-bg); border-radius: var(--radius-sm); padding: 4px; }
+.gl-tabbar button { position: relative; z-index: 1; padding: 4px 16px; border-radius: var(--radius-sm); font-size: var(--text-tab); font-weight: var(--font-medium); color: var(--color-text-dim); transition: color .25s; white-space: nowrap; }
+.gl-tabbar button:hover { color: var(--color-text); }
+.gl-tabbar button.is-active { background: transparent; color: var(--invert-ink); }
+/* 聚焦只提亮边框（1px 主色），不用白边 */
+.gl-tabbar button:focus-visible { outline: 1px solid var(--color-primary); outline-offset: 1px; }
+.gl-tabbar button.is-active:focus-visible { outline-color: currentColor; }
+.gl-tabbar button.is-optional { opacity: .42; filter: grayscale(.7); }
+.gl-tabbar button.is-optional:hover { opacity: .72; filter: grayscale(.2); }
+.gl-tabbar button.is-optional.is-active { opacity: .9; filter: grayscale(.05); }
+/* 控制台层页签 / 导出页签（复用 tabbar） */
+.gl-ctabs { margin-bottom: var(--space-4); }
+.gl-export__tabs { margin: 0; }
+/* 「更多」：桌面隐藏（全量平铺），手机端显示并参与平分 */
+.gl-tabbar .gl-more { display: none; }
+/* 滑动胶囊（pill-nav glide）：accent 药丸在标签间弹性滑动 */
+.gl-glide { position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: var(--radius-sm); background: var(--invert-bg); z-index: 1; pointer-events: none; transform-origin: 50% 50%; will-change: transform, width; transition: transform var(--duration-slow) var(--ease-spring), width var(--duration-slow) var(--ease-spring); }
+@media (prefers-reduced-motion: reduce) { .gl-glide { transition: none; } }
+@media (max-width: 759px) {
+  /* 统一形态：条上只留 [当前页签][更多▾][重置?]，平分剩余空间；其余页签收进下拉浮层——
+     浮层按钮绝对定位（--i 序号）、面板背景 ::before（--drop-h 高），条本身保持占位，不错位、不加 DOM 层 */
+  .gl-tabbar { flex-wrap: nowrap; }
+  .gl-tabbar > button:not(.is-active):not(.gl-more):not(.gl-reset) { display: none; }
+  .gl-tabbar .gl-more { display: inline-flex; }
+  .gl-tabbar > button.is-active, .gl-tabbar > .gl-more, .gl-tabbar > .gl-reset { flex: 1 1 0; justify-content: center; }
+  .gl-tabbar.is-open::before {
+    content: ''; position: absolute; top: calc(100% + 8px); left: 0; min-width: 180px; max-width: min(94vw, 320px);
+    height: var(--drop-h, 200px); background: var(--color-bg); border: 1px solid var(--color-border);
+    border-radius: var(--radius-md); box-shadow: var(--shadow-card); z-index: 39;
+  }
+  .gl-tabbar.is-open > button:not(.is-active):not(.gl-more):not(.gl-reset) {
+    display: flex; position: absolute; top: calc(100% + 16px + var(--i, 0) * 44px); left: 8px; right: 8px; z-index: 40;
+    background: transparent; justify-content: flex-start;
+  }
+}
+/* 重置按钮：桌面端在控制台头部（模板自带），手机端收进页签行（第 3 个按钮） */
+.gl-tabbar .gl-reset, .gl-ctabs .gl-reset { display: none; }
+@media (max-width: 759px) {
+  .gl-tabbar .gl-reset, .gl-ctabs .gl-reset { display: inline-flex; }
+  .gl-console__head [data-act="reset"] { display: none; }
+}

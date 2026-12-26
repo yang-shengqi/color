@@ -1,0 +1,25 @@
+/* ============================================================
+ * glcss · preview.css —— 演示/占位内容样式（组件层）
+ * 页面层(app.html)只放 data-* 选择器，颜色值集中于此 = 单一真源，无硬编码。
+ * ============================================================ */
+@layer components {
+  /* 快速入口封面渐变 */
+  .gl-quickcard__cover[data-grad="music"]   { background: var(--grad-music); }
+  .gl-quickcard__cover[data-grad="color"]   { background: var(--grad-color); }
+  .gl-quickcard__cover[data-grad="markdown"]{ background: var(--grad-markdown); }
+  .gl-quickcard__cover[data-grad="image"]   { background: var(--grad-image); }
+  .gl-quickcard__cover[data-grad="crypt"]   { background: var(--grad-crypt); }
+
+  /* 控制台示例色板 */
+  .gl-cell__swatch[data-sw="a"] { background: var(--sw-a); }
+  .gl-cell__swatch[data-sw="b"] { background: var(--sw-b); }
+  .gl-cell__swatch[data-sw="c"] { background: var(--sw-c); }
+
+  /* 暂停/播放图标态（类驱动，替代内联 style.display） */
+  .gl-tb__btn .ic-play { display: none; }
+  .gl-tb__btn.is-active .ic-pause { display: none; }
+  .gl-tb__btn.is-active .ic-play { display: inline-flex; }
+
+  /* 轻提示（替代内联 cssText） */
+  .gl-toast { position: fixed; left: 50%; bottom: var(--space-6); transform: translateX(-50%); background: var(--color-surface-3); color: var(--color-text); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border: var(--border-width) solid var(--color-border); z-index: var(--z-toast); }
+}

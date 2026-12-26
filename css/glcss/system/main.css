@@ -1,0 +1,21 @@
+/* ============================================================
+ * glcss · main.css —— 样式唯一入口
+ * 集中声明 @layer 顺序（规范：reset, base, tokens, utilities, components, overrides）
+ * 之后各文件按层归位；HTML 只引这一个文件，层叠与加载顺序全部可控。
+ * 改层策略只改这里。
+ * ============================================================ */
+@layer reset, base, tokens, utilities, components, overrides;
+
+@import './tokens.css';                    /* 自带 @layer tokens */
+@import './base.css' layer(base);          /* reset + 原子（阶段2 再拆 reset/utilities） */
+@import './components/nav.css' layer(components);      /* 固定顶栏 */
+@import './components/sidebar.css' layer(components);  /* 左栏导航列表 */
+@import './components/tabs.css' layer(components);     /* 统一页签组件 */
+@import './components/surfaces.css' layer(components); /* 面板/卡片/导出/右栏（面板配方单一真源） */
+@import './components/toolpage.css' layer(components);  /* 工具页共享版式：hero/区块卡/空状态 */
+@import './components/wcag.css' layer(components);      /* WCAG 2.2 对比度检测条 + 等级角标（全站通用） */
+@import './components/console.css';        /* 自带 @layer components，控制台控件（含 .gl-cell） */
+@import './components/menu.css';           /* 自带 @layer components，统一下拉/菜单皮肤 */
+@import './canvas.css' layer(components);  /* 设备模拟画布 */
+@import './preview.css';                   /* 自带 @layer components，演示占位色 */
+@import './layout.css' layer(components);  /* 版式骨架 + 响应式 + 折叠/抽屉（最后，覆盖组件基础） */

@@ -1,0 +1,177 @@
+/* ============================================================
+ * glcss · canvas.css —— 画布 = 设备模拟器（真响应式预览）
+ * 关键：.gl-screen 设 container-type:inline-size，内部用 @container 按“屏幕真实宽度”重排。
+ * ============================================================ */
+.gl-viewport {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: var(--space-6);
+  background-color: var(--color-bg);
+  background-image:
+    linear-gradient(45deg, var(--color-checker) 25%, transparent 25%, transparent 75%, var(--color-checker) 75%),
+    linear-gradient(45deg, var(--color-checker) 25%, transparent 25%, transparent 75%, var(--color-checker) 75%);
+  background-size: 36px 36px; background-position: 0 0, 18px 18px;
+}
+.gl-device {
+  position: relative; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--device-frame); box-shadow: var(--shadow-card), inset 0 0 0 1px var(--device-frame-edge);
+  transition: width var(--duration-normal) var(--ease-standard), height var(--duration-normal) var(--ease-standard), aspect-ratio var(--duration-normal) var(--ease-standard);
+}
+.gl-screen {
+  width: 100%; flex: 1; overflow: hidden; position: relative;
+  background-color: var(--color-bg);
+  background-image:
+    linear-gradient(45deg, var(--color-checker) 25%, transparent 25%, transparent 75%, var(--color-checker) 75%),
+    linear-gradient(45deg, var(--color-checker) 25%, transparent 25%, transparent 75%, var(--color-checker) 75%);
+  background-size: 36px 36px; background-position: 0 0, 18px 18px;
+  container-type: inline-size; border-radius: inherit;
+}
+/* 组件渲染目标：铺满屏幕；圆角统一继承屏幕，杜绝画布角与屏幕角错位的黑边 */
+.gl-canvas { position: absolute; inset: 0; border-radius: inherit; }
+/* 网格(极光)模式结构样式（动画 @keyframes 现由 core/animations.js 统一注入，不再在此重复） */
+.gl-mesh { position: absolute; inset: -25%; pointer-events: none; overflow: hidden; }
+.gl-mesh-blob { position: absolute; border-radius: var(--radius-full); will-change: transform; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+/* 画布色点编辑层：铺满画布，色点按模式几何定位、可拖 */
+.gl-stops { position: absolute; inset: 0; pointer-events: none; z-index: 7; }
+/* 背景图案 / 颗粒：静止叠层（不随网格漂移），canvas 之上、色点之下 */
+.gl-pattern { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.gl-grain { position: absolute; inset: 0; pointer-events: none; z-index: 3; mix-blend-mode: overlay; }
+/* 遮罩：静止暗角/光照叠加层，颗粒之上、色点之下 */
+.gl-mask { position: absolute; inset: 0; pointer-events: none; z-index: 4; background-repeat: no-repeat; }
+/* 内容块：徽章/标题/描述/按钮，叠加在背景之上、色点之下（动态样式由 core 模块内联注入） */
+.gl-content { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 0; padding: clamp(16px, 6%, 48px) clamp(16px, 5%, 32px); box-sizing: border-box; pointer-events: none; }
+.gl-content__btn { pointer-events: auto; }
+.gl-content__actions { display: flex; gap: 12px; flex-wrap: wrap; align-self: center; }
+.gl-stop { position: absolute; width: 16px; height: 16px; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid var(--color-on-plate); box-shadow: var(--shadow-stop); cursor: grab; pointer-events: auto; touch-action: none; transition: box-shadow var(--duration-fast) var(--ease-standard); }
+.gl-stop:hover { box-shadow: var(--ring-stop-hover); }
+.gl-stop.is-dragging { cursor: grabbing; box-shadow: var(--ring-stop-drag); }
+.gl-stop__tip { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); font: 600 10px/1.4 var(--font-sans); color: var(--color-text); background: var(--color-surface-3); padding: 4px 8px; border-radius: 8px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity var(--duration-fast); }
+.gl-stop:hover .gl-stop__tip, .gl-stop.is-dragging .gl-stop__tip { opacity: 1; }
+/* 设备切换（data-device） */
+.gl-device[data-device="browser"] { width: min(94%, 760px); aspect-ratio: 16/10; border-radius: 12px; overflow: hidden; }
+.gl-device[data-device="laptop"]  { width: min(86%, 700px); aspect-ratio: 16/10; border-radius: 12px; padding: 8px 8px 16px; box-shadow: var(--shadow-device); }
+.gl-device[data-device="tablet"]  { width: auto; height: 78%; aspect-ratio: 3/4; border-radius: 20px; padding: 12px; }
+.gl-device[data-device="phone"]   { width: auto; height: 82%; aspect-ratio: 9/16; border-radius: 32px; padding: 8px; box-shadow: var(--shadow-device); }
+.gl-device[data-device="phone"]::before {
+  content: ''; position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+  width: 34%; height: 16px; background: var(--dev-notch-bg); border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; z-index: 10;
+}
+.gl-titlebar { height: 32px; background: var(--device-frame); display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--device-frame-edge); flex: none; }
+.gl-titlebar .d { width: 12px; height: 12px; border-radius: 50%; }
+.gl-titlebar .d.r{ background:var(--dev-dot-r) } .gl-titlebar .d.y{ background:var(--dev-dot-y) } .gl-titlebar .d.g{ background:var(--dev-dot-g) }
+.gl-titlebar .addr { flex: 1; max-width: 55%; height: 16px; margin: 0 auto; background: var(--color-bg); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 9px; color: var(--color-text-mute); }
+.gl-device[data-device="browser"] .gl-screen { border-radius: 0; }
+/* —— 响应式预览适配 ——
+   手机端：无框 browser 模式切竖版 9:16（横版完全看不到 hero 内容） */
+@media (max-width: 759px) {
+  .gl-device[data-device="browser"] { width: min(94%, 420px); aspect-ratio: 9/16; }
+}
+/* ≥1440（含 4K）：无框画布上限 760→1100，hero 字号 cqw 等比放大不别扭 */
+@media (min-width: 1440px) {
+  .gl-device[data-device="browser"] { width: min(94%, 1100px); }
+}
+/* —— 三角徽章统一规范（右上内核 / 左下 LIVE / 右下尺寸）——
+   半透明毛玻璃质感；字体、字号、字重、字间距、内边距全站一致（内边距撑大徽章，无固定宽高） */
+.gl-kernel-badge, .gl-live, .gl-size-tag {
+  position: absolute;
+  display: inline-flex; align-items: center;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-micro);
+  font-weight: var(--font-bold);
+  letter-spacing: var(--tracking-caps);
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+  backdrop-filter: blur(8px) saturate(1.5);
+  -webkit-backdrop-filter: blur(8px) saturate(1.5);
+  border: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
+  z-index: 12;
+}
+/* LIVE + 内核徽章同一行：wrapper 定位一次到位（左下 16/16），内部文档流排列，零 JS 定位 */
+.gl-live-row { position: absolute; left: 16px; bottom: 16px; display: flex; gap: 8px; align-items: center; z-index: 12; pointer-events: none; }
+.gl-live-row .gl-live, .gl-live-row .gl-kernel-badge { position: static; }
+.gl-kernel-badge { pointer-events: none; }
+.gl-live { left: 16px; bottom: 16px; gap: 8px; }
+.gl-size-tag { right: 16px; bottom: 16px; }
+.gl-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--color-success); animation: glBreath 1.6s ease-in-out infinite; }
+@keyframes glBreath { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 var(--glow-success); } 50% { opacity: .55; box-shadow: 0 0 0 6px transparent; } }
+@media (prefers-reduced-motion: reduce) { .gl-live i { animation: none; } }
+
+/* —— 画布内示例内容：用 @container 真响应式重排（占位，将来替换为组件预览） —— */
+.gl-demo { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 6cqi; text-align: center; }
+.gl-demo h3 { font-size: clamp(18px, 6cqi, 40px); margin: 0; }
+.gl-demo p { color: var(--color-text-dim); font-size: clamp(12px, 3cqi, 15px); max-width: 40ch; }
+.gl-demo .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.gl-demo .b { padding: 8px 16px; border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-primary-ink); font-size: var(--text-sm); }
+.gl-demo .b.o { background: transparent; border: 1px solid var(--color-border); color: var(--color-text); }
+@container (max-width: 420px) {
+  .gl-demo .row { flex-direction: column; width: 78%; }
+  .gl-demo .b { width: 100%; }
+}
+
+/* —— 画布工具栏（与画布是一个整体，小间距） —— */
+.gl-canvaswrap { display: flex; flex-direction: column; gap: 16px; }
+.gl-tb {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 0; flex-wrap: wrap;
+}
+.gl-tb__group { display: flex; gap: 4px; padding: 4px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm); box-shadow: none; }
+.gl-tb__btn { position: relative; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--radius-sm); color: var(--color-text-dim); font-size: var(--text-md); box-shadow: none; transition: background var(--duration-fast), color var(--duration-fast), transform var(--duration-quick) var(--ease-pop); }
+.gl-tb__btn:hover { background: var(--color-surface-3); color: var(--color-text); }
+.gl-tb__btn.is-active { background: var(--color-primary); color: var(--color-primary-ink); }
+.gl-tb__btn:active { transform: scale(.86); }
+/* 设备切换组：滑动块（对齐 tab 圆角），无弹跳 */
+.gl-tb__group--dev { position: relative; }
+.gl-tb__group--dev .gl-tb__btn { z-index: 1; }
+.gl-tb__group--dev .gl-tb__btn.is-active { background: transparent; color: var(--color-primary-ink); }
+.gl-tb__group--dev .gl-glide { border-radius: var(--radius-sm); top: 4px; bottom: 4px; }
+.gl-tb__btn[data-act="record"].is-rec { background: var(--color-danger); color: var(--color-on-plate); animation: glRec 1s infinite; }
+@keyframes glRec { 50% { opacity: .5; } }
+.gl-tb__badge { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--radius-full); background: var(--color-success); color: var(--color-on-success); font-size: var(--text-nano); font-weight: var(--font-bold); display: none; align-items: center; justify-content: center; }
+.gl-tb__badge.show { display: inline-flex; }
+.gl-tb__badge[data-reduce="0"] { background: var(--color-success); }
+  .gl-tb__badge[data-reduce="1"] { background: var(--color-warning); }
+/* 手机端：两排工具栏各占满一行、5 个按钮均匀横铺 */
+@media (max-width: 759px) {
+  .gl-tb { flex-direction: column; align-items: stretch; }
+  .gl-tb__group { width: 100%; }
+  .gl-tb__btn { flex: 1; }
+}
+
+/* 编辑器：工具栏 + 画布 + 控制台（全屏整体操作区） */
+.gl-editor { display: flex; flex-direction: column; gap: var(--space-8); }
+.gl-editor:fullscreen { background: var(--color-bg); padding: var(--gutter); gap: var(--gutter); overflow: auto; }
+.gl-editor:fullscreen .gl-canvaswrap { flex: 1; min-height: 0; }
+.gl-editor:fullscreen .gl-canvas16 { height: 100%; aspect-ratio: auto; }
+.gl-editor:fullscreen .gl-console { max-height: 46vh; overflow-y: auto; scrollbar-width: none; }
+.gl-canvas16 { width: 100%; aspect-ratio: 16 / 9; transition: aspect-ratio var(--duration-normal) var(--ease-standard); }
+.gl-canvas16[data-device="browser"], .gl-canvas16[data-device="laptop"] { aspect-ratio: 16 / 9; height: auto; }
+.gl-canvas16[data-device="tablet"] { aspect-ratio: auto; height: min(66vh, 720px); }
+.gl-canvas16[data-device="phone"]  { aspect-ratio: auto; height: min(80vh, 820px); }
+/* 手机端：无框 browser 模式整体切竖版 9:16（横版完全看不到 hero 内容）——必须盖过上方 16/9 */
+@media (max-width: 759px) {
+  .gl-canvas16[data-device="browser"] { aspect-ratio: 9/16; height: auto; }
+}
+/* 平板/手机不显示浏览器标题栏（只留设备边框/刘海），真实像素走右下角标签 */
+.gl-device[data-device="tablet"] .gl-titlebar, .gl-device[data-device="phone"] .gl-titlebar { display: none; }
+
+/* 电脑/浏览器=满画布无框；笔记本/平板/手机=真实设备边框（双层同心圆角，绝对居中 + 缩放适配） */
+.gl-viewport { overflow: hidden; }
+.gl-viewport > .gl-device { position: absolute; left: 50%; top: 50%; }
+.gl-device[data-device="browser"] { position: relative; left: auto; top: auto; width: 100%; height: 100%; border-radius: 0; box-shadow: none; background: none; }
+.gl-device[data-device="browser"] .gl-titlebar { display: none; }
+.gl-viewport.no-frame { padding: 0; background-image: none; }
+.gl-device[data-device="laptop"]  { --dev-r: 16px; --dev-pad: 10px; width: var(--dev-laptop-w); height: var(--dev-laptop-h); border-radius: var(--dev-r); padding: var(--dev-pad); box-shadow: var(--shadow-device); }
+.gl-device[data-device="laptop"] .gl-titlebar .addr { display: none; } /* 去掉中间黑条 + 像素文字 */
+.gl-device[data-device="tablet"]  { --dev-r: 32px; --dev-pad: 16px; --dev-border: 4px; width: var(--dev-tablet-w); height: var(--dev-tablet-h); border-radius: 32px; padding: 16px; background: var(--device-frame); border: 4px solid var(--device-frame-edge); box-shadow: var(--shadow-device); }
+.gl-device[data-device="phone"]   { --dev-r: 40px; --dev-pad: 11px; width: var(--dev-phone-w);  height: var(--dev-phone-h);  border-radius: var(--dev-r); padding: var(--dev-pad); box-shadow: var(--shadow-device); }
+.gl-device[data-device="phone"]::before { top: var(--dev-pad); width: 34%; height: 16px; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
+/* 双层同心：内层屏幕圆角 = 外层设备圆角 − 内缩 − 边框 */
+.gl-device .gl-screen { border-radius: calc(var(--dev-r, 0px) - var(--dev-pad, 0px) - var(--dev-border, 0px)); }
+
+/* ===== 空态提示（无组件时画布居中内容）— 数值可直接改这里 ===== */
+.gl-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 600px; text-align: center; color: var(--color-text-mute); }
+.gl-empty__logo { display: flex; align-items: center; gap: 12px; font-weight: var(--font-black); font-size: var(--text-xl); color: var(--color-text); letter-spacing: -.3px; }
+.gl-empty__logo .gl-nav__mark { width: 40px; height: 40px; }
+.gl-empty__sub { font-size: var(--text-xs); letter-spacing: var(--tracking-label); color: var(--color-text-mute); }
+.gl-empty__title { margin-top: 16px; font-size: var(--text-xl); font-weight: var(--font-bold); color: var(--color-text); }
+.gl-empty__title-en { font-size: var(--text-md); color: var(--color-text-dim); }
+.gl-empty__hints { margin-top: 20px; display: flex; gap: 24px; font-size: var(--text-md); color: var(--color-text-dim); }

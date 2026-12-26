@@ -1,0 +1,144 @@
+/* ============================================================
+ * glcss · layout.css —— 版式骨架（固定导航 + 左/中/右三栏网格）+ 中栏阅读区
+ *                + 响应式断点 + 侧栏折叠/手机抽屉。
+ * 各关注点已拆到 components/*.css（nav / sidebar / tabs / surfaces / console）。
+ * 本文件保留：网格容器、中栏文字块、跨栏的响应式与折叠（层叠最后，覆盖组件基础样式）。
+ * 规范：布局/间距/圆角数值 4 的倍数；标题(.gl-title/.gl-block-h/.gl-manual h4)统一 margin 上16/下16。
+ * ============================================================ */
+
+/* —— 三栏网格容器 —— */
+.gl-site {
+  display: grid;
+  grid-template-columns: clamp(240px, 16vw, 320px) minmax(0, 1fr) clamp(240px, 16vw, 320px);
+  grid-template-rows: var(--nav-h) minmax(0, 1fr);
+  grid-template-areas: "nav nav nav" "left main right";
+  gap: var(--grid-gap) calc(var(--grid-gap) * 2);
+  padding: var(--gutter);
+  min-height: 100dvh;
+  background: var(--color-bg);
+}
+/* 桌面端：整屏锁定，左右栏固定不随页面滚，仅内部/中栏滚动 */
+@media (min-width: 1280px) {
+  .gl-site { height: 100dvh; overflow: hidden; }
+}
+/* —— ≥1440（响应式上限档：手机→1440 全断点覆盖） —— */
+@media (min-width: 1440px) {
+  .gl-site { grid-template-columns: clamp(260px, 18vw, 320px) minmax(0, 1fr) clamp(300px, 20vw, 360px); }
+  /* 中栏跟随屏幕放大（不固定死）；gl-wide 保留为组件显式左对齐入口 */
+  .gl-main { max-width: none; width: 100%; margin-inline: 0; }
+}
+
+
+/* —— 全站悬停滑动提亮块（tab 式系统交互）：左栏导航行 / 菜单下拉项 / 弹层菜单通用 ——
+   药丸由 layout.js 挂到悬停行的 offsetParent；淡淡提亮跟随指针滑动，不抢眼；点击行为零改动 */
+.gl-glow { position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: var(--radius-md); background: var(--color-surface-2); opacity: 0; pointer-events: none; transition: left .25s var(--ease-out), top .2s var(--ease-out), width .25s var(--ease-out), height .2s var(--ease-out), opacity .2s var(--ease-out); }
+.gl-glow-host { position: relative; }
+.gl-navrow, .gl-menu__item { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .gl-glow { transition: none; } }
+
+/* —— 中栏（阅读区）—— */
+.gl-main { grid-area: main; padding: 0 var(--space-2); overflow: auto; display: flex; flex-direction: column; gap: var(--space-8); width: 100%; scrollbar-width: none; -ms-overflow-style: none; }
+.gl-main::-webkit-scrollbar { width: 0; height: 0; display: none; }
+/* 非桌面锁定档（<1280，.gl-site 未 height:100dvh）：页面走 body 滚动，.gl-main 不能当滚动容器，否则 overflow:auto 劫持滚轮/触摸（分类页/工具页长内容尤其明显）。桌面 ≥1280 才由 .gl-main 内部滚动。 */
+@media (max-width: 1279px) { .gl-main { overflow: visible; } }
+.gl-page-head { display: flex; flex-direction: column; gap: var(--space-3); }
+.gl-title { font-size: clamp(22px, 3vw, 32px); font-weight: var(--font-black); letter-spacing: var(--tracking-display); margin: 0; }
+.gl-desc { color: var(--color-text-dim); font-size: var(--text-body); line-height: 1.65; }
+.gl-kw { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.gl-canvas16 { position: relative; width: 100%; aspect-ratio: 16/9; border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--color-border); background: var(--color-surface-2); box-shadow: var(--shadow-card); }
+.gl-block-h { font-size: var(--text-title); font-weight: var(--font-title); color: var(--color-text); margin: var(--space-4) 0; display: flex; align-items: center; gap: var(--space-3); }
+.gl-pager { display: flex; gap: 8px; justify-content: center; }
+.gl-pager button { min-width: 32px; height: 32px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface-2); color: var(--color-text-dim); }
+.gl-pager button.is-active { background: var(--color-primary); color: var(--color-primary-ink); border-color: transparent; }
+.gl-crumb { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; row-gap: 4px; font-size: var(--text-sm); color: var(--color-text-mute); }
+.gl-crumb a { color: var(--color-text-dim); } .gl-crumb a:hover { color: var(--color-text); } .gl-crumb b { color: var(--color-text); font-weight: var(--font-normal); }
+.gl-prevnext { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+.gl-prevnext__a { display: flex; flex-direction: column; gap: 4px; padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-bg); box-shadow: none; color: var(--color-text-mute); font-size: var(--text-xs); transition: background var(--duration-normal) var(--ease-out), border-color var(--duration-normal) var(--ease-out); }
+/* 悬停对齐全站卡片规则（surfaces.css 卡片 = 只提亮背景+卡片阴影，边框不动） */
+.gl-prevnext__a:hover { background: var(--color-surface); }
+.gl-prevnext__a b { color: var(--color-text); font-size: var(--text-body); font-weight: var(--font-normal); }
+.gl-prevnext__a .arw { font-size: var(--text-base); }
+.gl-prevnext__next { text-align: right; align-items: flex-end; }
+.gl-copy { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--color-border); color: var(--color-text-mute); font-size: var(--text-xs); text-align: center; }
+/* 返回顶部：中间栏右下浮动，滚动出现，平滑回顶 */
+.gl-totop-wrap { position: sticky; bottom: 56px; height: 0; display: flex; justify-content: flex-end; z-index: var(--z-menu); pointer-events: none; }
+.gl-totop { pointer-events: auto; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: none; border-radius: var(--radius-xs); background: var(--color-text); color: var(--color-bg); cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity var(--duration-normal) var(--ease-out), transform var(--duration-normal) var(--ease-out), visibility var(--duration-normal); }
+.gl-totop.is-visible { opacity: 1; visibility: visible; transform: none; }
+.gl-totop:hover { opacity: .85; }
+.gl-totop .gl-ic { width: 20px; height: 20px; }
+
+/* ============ 平板（<1280）：右栏隐藏（右栏内容仅桌面三栏时显示，不再掉到底部） ============ */
+@media (max-width: 1279px) {
+  .gl-site { grid-template-columns: var(--column-side) minmax(0, 1fr); grid-template-areas: "nav nav" "left main"; }
+  .gl-right { display: none; }
+}
+/* ============ <1024：布局同上（右栏已隐藏） ============ */
+@media (max-width: 1023px) {
+  .gl-site { grid-template-columns: var(--column-side) minmax(0, 1fr); grid-template-areas: "nav nav" "left main"; }
+}
+/* ============ 手机：单栏 + 汉堡唤出左栏抽屉 ============ */
+@media (max-width: 759px) {
+  .gl-site { grid-template-columns: minmax(0, 1fr); grid-template-areas: "nav" "main"; }
+  .gl-nav { grid-template-columns: auto 1fr auto; padding: 0 var(--space-2); gap: var(--space-2); min-width: 0; }
+  .gl-nav__menu { display: none; }
+  .gl-nav__burger { display: grid; }
+  .gl-search input { width: 56px; }
+  .gl-main { padding: var(--space-4) var(--space-2); min-width: 0; overflow: visible; }  /* 手机端必须显式脱离滚动容器（基础样式 overflow:auto 会劫持滚轮/触摸）；防撑爆靠 minmax(0,1fr)+min-width:0+图片约束 */
+  .gl-rec { grid-template-columns: 1fr; }
+  /* 左栏 → 侧滑抽屉（top 留出导航条高度，汉堡可再次点击关闭） */
+  .gl-left { position: fixed; top: var(--nav-h); left: 0; height: calc(100dvh - var(--nav-h)); width: min(82vw, 320px); z-index: var(--z-drawer); border: none; border-right: 1px solid var(--color-border); border-radius: 0; box-shadow: var(--shadow-card); transform: translateX(-100%); transition: transform var(--duration-drawer) var(--ease-out); }
+  .gl-site.nav-open .gl-left { transform: translateX(0); }
+  .gl-scrim { position: fixed; top: var(--nav-h); left: 0; right: 0; bottom: 0; z-index: calc(var(--z-drawer) - 1); background: var(--scrim-bg); opacity: 0; visibility: hidden; transition: opacity var(--duration-drawer), visibility var(--duration-drawer); }
+  .gl-site.nav-open .gl-scrim { opacity: 1; visibility: visible; }
+}
+/* ============ ≤360：搜索框收成图标，杜绝极窄屏横向溢出 ============ */
+@media (max-width: 360px) {
+  .gl-search input { display: none; }
+  .gl-search { padding: 0 var(--space-2); }
+}
+
+/* ============ 侧栏折叠（左栏键 ≥768；右栏键 ≥1280；收起成图标细栏，记住状态） ============ */
+.gl-panel-toggle { display: none; }
+@media (min-width: 768px) {
+  .gl-left { position: relative; overflow: visible; }
+  .gl-panel-toggle { position: absolute; top: 36px; z-index: 5; width: 24px; height: 24px; padding: 0; place-items: center; border-radius: var(--radius-full); border: none; background: var(--color-text); color: var(--color-bg); cursor: pointer; transition: opacity var(--duration-normal) var(--ease-out), transform var(--duration-normal) var(--ease-out); }
+  .gl-panel-toggle:hover { opacity: .82; }
+  .gl-panel-toggle .gl-ic { width: 16px; height: 16px; grid-area: 1 / 1; }
+  /* 开/关状态切换图标：默认显示"折叠"，收起后显示"展开" */
+  .gl-panel-toggle .ic-expand { display: none; }
+  .gl-panel-toggle .ic-collapse { display: inline-flex; }
+  .gl-site.left-collapsed .gl-panel-toggle--left .ic-collapse { display: none; }
+  .gl-site.left-collapsed .gl-panel-toggle--left .ic-expand { display: inline-flex; }
+  .gl-site.right-collapsed .gl-panel-toggle--right .ic-collapse { display: none; }
+  .gl-site.right-collapsed .gl-panel-toggle--right .ic-expand { display: inline-flex; }
+  /* 右栏镜像（箭头朝相反方向） */
+  .gl-panel-toggle--right .gl-ic { transform: scaleX(-1); }
+  .gl-panel-toggle--left { display: grid; right: -12px; transform: translateY(-50%); }
+  .gl-site.left-collapsed .gl-left .seg, .gl-site.left-collapsed .gl-left .gl-navrow__label, .gl-site.left-collapsed .gl-left .gl-navrow__count { display: none; }
+  .gl-site.left-collapsed .gl-left .gl-navrow { justify-content: center; padding-left: 0; padding-right: 0; }
+  .gl-site.left-collapsed .gl-left .gl-navdiv { margin-left: 0; margin-right: 0; }
+  .gl-site.left-collapsed .gl-panel-toggle--left { right: 50%; transform: translate(50%, -50%); }
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+  .gl-site.left-collapsed { grid-template-columns: 56px minmax(0, 1fr); }
+}
+@media (min-width: 1280px) {
+  .gl-right { position: relative; overflow: visible; }
+  /* 卡片列表自己滚动并被裁切（右栏 overflow:visible 只为让收缩按钮外凸，否则卡片会冲出底边=穿头） */
+  .gl-quick { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; }
+  .gl-quick::-webkit-scrollbar { width: 0; height: 0; display: none; }
+  .gl-panel-toggle--right { display: grid; left: -12px; transform: translateY(-50%); }
+  .gl-site.left-collapsed { grid-template-columns: 56px minmax(0, 1fr) clamp(240px, 16vw, 320px); }
+  .gl-site.right-collapsed { grid-template-columns: clamp(240px, 16vw, 320px) minmax(0, 1fr) 56px; }
+  .gl-site.left-collapsed.right-collapsed { grid-template-columns: 56px minmax(0, 1fr) 56px; }
+  .gl-site.right-collapsed .gl-right .seg, .gl-site.right-collapsed .gl-right .gl-quickcard__body { display: none; }
+  .gl-site.right-collapsed .gl-right .gl-quick { gap: var(--space-3); align-items: center; padding-top: 64px; }
+  .gl-site.right-collapsed .gl-right .gl-quickcard { padding: 0; border: none; background: none; box-shadow: none; min-height: 0; gap: 0; }
+  .gl-site.right-collapsed .gl-right .gl-quickcard:hover { background: none; box-shadow: none; }
+  /* 收缩态：缩略图裁切太别扭，改显字母徽章（与左栏图标视觉统一）；样式单一真源在 surfaces.css */
+  .gl-site.right-collapsed .gl-right .gl-quickcard__cover { display: none; }
+  .gl-site.right-collapsed .gl-right .gl-quickcard__letter { display: flex; }
+  .gl-site.right-collapsed .gl-right .gl-quickcard:hover .gl-quickcard__letter { background: var(--color-surface-3); color: var(--color-text); }
+
+  .gl-site.right-collapsed .gl-panel-toggle--right { left: 50%; transform: translate(-50%, -50%); }
+}

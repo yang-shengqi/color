@@ -1,0 +1,53 @@
+/* ============================================================
+ * glcss · toolpage.css —— 工具页共享版式（单一真源）
+ * 所有工具页的 Hero 大卡片 / 区块大卡片 / 空状态 共用这一套，
+ * 禁止在 css/component/tool/<页>.css 里重复定义。
+ * ============================================================ */
+@layer components {
+  /* Hero：大卡片 + 渐变标题（渐变仅用于工具页标题） */
+  .gl-tool-hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: var(--space-8); align-items: center; margin: var(--space-2) 0 var(--space-10); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); padding: var(--space-8); box-shadow: var(--shadow-card); }
+  .gl-tool-hero__copy { display: flex; flex-direction: column; gap: var(--space-4); }
+  .gl-tool-hero__badge { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); background: var(--color-surface-2); border: 1px solid var(--color-border); font-size: var(--text-sm); color: var(--color-text-dim); }
+  .gl-tool-hero__dot { width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--color-vi); }
+  .gl-tool-hero__title { margin: 0; font-size: clamp(26px, 3.4vw, 40px); font-weight: var(--font-black); line-height: 1.15; letter-spacing: var(--tracking-display); background: linear-gradient(90deg, var(--brand-cyan), var(--brand-purple)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .gl-tool-hero__title em { font-style: normal; }
+  .gl-tool-hero__desc { margin: 0; font-size: var(--text-body); line-height: 1.7; color: var(--color-text-dim); }
+  .gl-tool-hero__desc strong { color: var(--color-text); }
+  .gl-tool-hero__tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .gl-tool-hero__visual { display: flex; justify-content: center; }
+  .gl-tool-hero__card { width: 100%; max-width: 360px; cursor: default; }
+
+  /* 网格分页条（色卡/图标等网格通用）：6 行一页，超出出上一页/下一页。
+     命名 gl-gridpager：layout.css 的 .gl-pager（说明书页码）是另一套，勿混用 */
+  .gl-gridpager { display: flex; align-items: center; justify-content: center; gap: var(--space-4); margin-top: var(--space-6); }
+  .gl-gridpager button { border: 1px solid var(--color-border); background: var(--color-surface-2); color: var(--color-text-dim);
+    border-radius: var(--radius-full); padding: var(--space-1) var(--space-4); font-size: var(--text-xs); cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out); }
+  .gl-gridpager button:disabled { opacity: .4; cursor: default; }
+  .gl-gridpager__info { font-size: var(--text-xs); color: var(--color-text-dim); }
+
+  /* 区块大卡片（工作台 / 核心功能同一套外壳，标题用 .gl-block-h） */
+  .gl-tool-sec { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); box-shadow: var(--shadow-card); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-5); }  /* 间距/内距对齐组件页 .gl-panel：模块间距交给 .gl-main 的 gap，不再叠 margin */
+  .gl-tool-sec__head { margin-bottom: var(--space-2); }
+
+  /* 说明书描边卡（1×3 极简描边卡配方）：徽章 → 标题 → 描述 → 英文+箭头 */
+  /* 文字边距不再自定义：直接复用图片卡容器 .gl-tcard__body（卡片 --img-pad + body 4/12/12），全站一个来源 */
+  .gl-tool-feat .gl-tcard__body { flex: 1; gap: 0; }
+  /* 标题行：左标题右徽章，两端对齐；顶部留白由 body padding 自然形成 */
+  /* 顶部补 8px：6+4+8 = 18px，与左右/底一致 */
+  .gl-tool-feat__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-2); margin-bottom: var(--space-3); }
+  .gl-tool-feat__title { font-size: var(--text-title); font-weight: var(--font-title); color: var(--color-text); }
+  .gl-tool-feat .gl-tcard__desc { margin-bottom: var(--space-6); font-size: var(--text-xs); }
+  .gl-tool-feat__link { margin-top: auto; display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); color: var(--color-text-mute); }
+  .gl-tool-feat__link svg { width: 16px; height: 16px; }
+
+  /* 空状态（虚线占位，与上传区同款语言） */
+  .gl-tool-empty { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4); padding: var(--space-8); color: var(--color-text-mute); background: var(--color-bg); border: 1px dashed var(--color-border); border-radius: var(--radius-lg); }
+  .gl-tool-empty[hidden] { display: none; }
+  /* 上传类空状态保持 16:9 画布比例（svg-icon 检索空态不加） */
+  .gl-tool-empty.is-16x9 { aspect-ratio: 16 / 9; }
+  .gl-tool-empty__icon { width: 48px; height: 48px; opacity: .6; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .gl-tool-empty__text { margin: 0; font-size: var(--text-sm); }
+
+  @media (max-width: 1023px) { .gl-tool-hero { grid-template-columns: 1fr; gap: var(--space-6); padding: var(--space-5); } .gl-tool-hero__visual { order: -1; } .gl-tool-hero__card { max-width: none; } .gl-tool-hero__card .gl-tcard__cover { aspect-ratio: 16 / 9; } .gl-tool-hero__card .gl-tcard__cover img { width: 100%; height: 100%; object-fit: cover; display: block; } .gl-tool-sec { padding: var(--space-5); } }
+}

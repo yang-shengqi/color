@@ -1,0 +1,92 @@
+/* ============================================================
+ * glcss · components/surfaces.css —— 内容表面与卡片（面板 / 推荐卡 / 导出区 / 右栏快链）
+ * 面板“配方”过去被 6 个类各写一遍 → 现收敛为一条分组规则（改一处，全站面板同步）。
+ * 规范：布局/间距/圆角数值 4 的倍数（1px 边框/阴影/字号/aspect 豁免）。
+ * ============================================================ */
+
+/* 面板基础配方（单一真源）：.gl-console / .gl-explore / .gl-panel / .gl-recpanel / .gl-manual / .gl-export 共用 */
+.gl-panel, .gl-console, .gl-explore, .gl-recpanel, .gl-manual, .gl-export {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-card);
+}
+/* 手机端模块内边距全站唯一标准 = --space-5（与 .gl-tool-sec/.gl-tool-hero 同断点同值，禁第二种） */
+@media (max-width: 1023px) { .gl-panel, .gl-console, .gl-explore, .gl-recpanel, .gl-manual, .gl-export { padding: var(--space-5); } }
+.gl-panel { display: flex; flex-direction: column; gap: var(--space-5); }
+.gl-panel--flat { box-shadow: none; }
+.gl-explore { display: flex; flex-direction: column; gap: var(--space-6); }
+.gl-manual { color: var(--color-text-dim); font-size: var(--text-body); line-height: 1.7; font-family: var(--font-sans); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.gl-manual p { font-family: inherit; font-size: var(--text-body); margin: var(--space-2) 0; line-height: 1.7; }
+.gl-manual h4 { color: var(--color-text); margin: var(--space-4) 0; font-size: var(--text-title); font-weight: var(--font-title); letter-spacing: 0; font-family: inherit; }
+.gl-manual__table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); margin-top: var(--space-2); }
+.gl-manual__table th, .gl-manual__table td { text-align: left; padding: 8px 12px; border: 1px solid var(--color-border); vertical-align: top; }
+.gl-manual__table th { background: var(--color-surface-2); color: var(--color-text); font-weight: var(--font-semibold); }
+.gl-manual__table td:first-child { color: var(--color-text); font-weight: var(--font-medium); white-space: nowrap; }
+.gl-manual__panel .gl-kw { margin-top: var(--space-3); }
+/* 如何使用：序号标签 + 文字 + 分隔线（竖排、可读） */
+.gl-steps { display: flex; flex-direction: column; margin-top: var(--space-2); }
+.gl-step { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
+.gl-step:last-child { border-bottom: none; }
+.gl-step__badge { flex: none; width: 24px; height: 24px; box-sizing: border-box; line-height: 1; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-primary-ink); font-size: var(--text-xs); font-weight: var(--font-bold); }
+.gl-step__text { font-family: inherit; font-size: var(--text-body); color: var(--color-text-dim); line-height: var(--leading-loose); }
+.gl-manual__tabs { margin-bottom: var(--space-4); width: max-content; }
+.gl-manual__panel { display: none; }
+.gl-manual__panel.is-active { display: block; }
+
+/* 探索 / 推荐网格 */
+/* 2x3 随机推荐网格：auto-fit 自适应列（宽 3 列→窄 2→手机 1，min(280px,100%) 杜绝任何宽度溢出） */
+.gl-rec { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: var(--space-4); }
+.gl-rec .cell { min-width: 0; }   /* grid 项 min-width:auto 会撑爆轨道（desc/tags 长内容溢出的根因） */
+/* 首页/分类页 组件网格（共享）：1440→3 列，宽屏自动铺满 */
+.home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--card-min), 100%), 1fr)); gap: var(--grid-gap); align-items: stretch; }
+.home-group { display: flex; flex-direction: column; }
+.home-group__head { display: flex; align-items: center; gap: 8px; margin-bottom: var(--space-4); }
+.home-group__title { font-size: var(--text-xl); font-weight: var(--font-bold); color: var(--color-text); }
+.home-group__count { font-size: var(--text-xs); color: var(--color-text-mute); background: var(--color-surface-2); border-radius: var(--radius-full); padding: 4px 12px; }
+.home-empty { grid-column: 1 / -1; padding: 48px 24px; text-align: center; color: var(--color-text-mute); font-size: var(--text-body); background: var(--color-bg); border: 1px dashed var(--color-border); border-radius: var(--radius-lg); }
+.gl-rec .ad { border-style: dashed; align-items: center; justify-content: center; color: var(--color-text-mute); }
+
+/* 全站统一卡片（双层：外卡 + 上图下文；hover 提亮 + 图片放大） */
+.gl-card, .gl-rec .cell { display: flex; flex-direction: column; gap: 12px; padding: var(--img-pad); min-height: var(--card-min-h); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-xl); box-shadow: var(--shadow-card); cursor: pointer; transition: box-shadow var(--duration-normal) var(--ease-out), background var(--duration-normal) var(--ease-out); }
+.gl-card:hover, .gl-rec .cell:hover { box-shadow: var(--shadow-card); background: var(--color-surface); }
+.gl-tcard__cover { position: relative; aspect-ratio: 16/9; border-radius: calc(var(--radius-xl) - var(--img-pad)) calc(var(--radius-xl) - var(--img-pad)) 0 0; overflow: hidden; background: var(--color-surface-2); }
+/* 缺封面的组件：不显示破图，改显示占位文案（封面内无 img 子节点时触发） */
+.gl-tcard__cover:empty::after, .gl-quickcard__cover:empty::after { content: '组件正在制作中…'; position: absolute; inset: 0; display: grid; place-items: center; font-size: var(--text-sm); letter-spacing: var(--tracking-caps); color: var(--color-text-mute); }
+.gl-tcard__cover::before { content: ''; position: absolute; inset: 0; background: var(--surface-cover); transition: transform var(--duration-zoom) var(--ease-out); }
+.gl-tcard__body { padding: 4px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+.gl-tcard__cover img { position: relative; width: 100%; height: 100%; object-fit: cover; transition: transform var(--duration-zoom) var(--ease-out); }
+.gl-card:hover .gl-tcard__cover::before, .gl-rec .cell:hover .gl-tcard__cover::before, .gl-card:hover .gl-tcard__cover img, .gl-rec .cell:hover .gl-tcard__cover img { transform: scale(var(--scale-img-hover)); }
+.gl-tcard__ic { position: absolute; top: 12px; left: 12px; width: 32px; height: 32px; display: grid; place-items: center; color: var(--color-on-plate); background: var(--overlay-plate-bg); border: 1px solid var(--overlay-plate-border); border-radius: var(--radius-md); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.gl-tcard__title { font-size: var(--text-body); font-weight: var(--font-bold); color: var(--color-text); }
+.gl-tcard__desc { font-size: var(--text-sm); line-height: 1.55; color: var(--color-text-dim); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.gl-tcard__tags { display: flex; gap: 8px; flex-wrap: nowrap; overflow: hidden; }
+.gl-tcard__tags .gl-chip { flex: 0 0 auto; }
+.gl-tcard__foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 8px; font-size: var(--text-xs); color: var(--color-text-mute); }
+
+/* 导出代码区 */
+.gl-export__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: var(--space-4); }
+.gl-export__copy { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px; border-radius: var(--radius-md); background: var(--color-surface-2); border: 1px solid var(--color-border); color: var(--color-text); font-size: var(--text-md); white-space: nowrap; }
+.gl-export__copy:hover { background: var(--color-surface-3); border-color: var(--color-border-hover); }
+.gl-export__code { margin: 0; padding: var(--space-4); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-family: var(--font-mono); font-size: var(--text-md); line-height: 1.6; color: var(--color-text-dim); aspect-ratio: 16 / 9; min-height: 0; overflow: auto; white-space: pre-wrap; word-break: break-all; }
+
+/* 右栏：快速入口（竖排双层卡） */
+.gl-right { grid-area: right; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); box-shadow: var(--shadow-card); padding: var(--space-3); overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; display: flex; flex-direction: column; gap: 0; }
+.gl-right__body { display: flex; flex-direction: column; gap: 0; flex: 1; min-height: 0; }
+.gl-quick { display: flex; flex-direction: column; gap: var(--space-4); }
+.gl-quickcard { background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-xl); box-shadow: var(--shadow-card); padding: var(--img-pad); cursor: pointer; transition: box-shadow var(--duration-normal) var(--ease-out), background var(--duration-normal) var(--ease-out); }
+.gl-quickcard:hover { box-shadow: var(--shadow-card); background: var(--color-surface); }
+.gl-quickcard__cover { position: relative; aspect-ratio: 16/10; overflow: hidden; border-radius: calc(var(--radius-xl) - var(--img-pad)) calc(var(--radius-xl) - var(--img-pad)) 0 0; background: var(--color-surface-2); }
+.gl-quickcard__cover::before { content: ''; position: absolute; inset: 0; background: var(--surface-cover); transition: transform var(--duration-zoom) var(--ease-out); }
+.gl-quickcard__cover img { position: relative; width: 100%; height: 100%; object-fit: cover; transition: transform var(--duration-zoom) var(--ease-out); }
+.gl-quickcard:hover .gl-quickcard__cover::before, .gl-quickcard:hover .gl-quickcard__cover img { transform: scale(var(--scale-img-hover)); }
+  /* 收缩态字母徽章：背景容器与左栏收起方块同款（radius-md + surface-2），唯一定义处，改这里全站生效 */
+  .gl-quickcard__letter { display: none; align-items: center; justify-content: center; flex: none; align-self: center; width: 28px; height: 28px; border-radius: var(--radius-xs); background: var(--color-surface-2); color: var(--color-text-dim); font-size: var(--text-xs); font-weight: var(--font-medium); transition: background var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out); }
+  .gl-quickcard__body { padding: 12px; }
+.gl-quickcard__eyebrow { font-size: var(--text-eyebrow); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--color-text-mute); }
+.gl-quickcard__title { font-size: var(--text-body); font-weight: var(--font-bold); color: var(--color-text); margin-top: 4px; }
+
+/* 右栏卡片（旧） */
+.gl-widget { border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); background: var(--color-bg); box-shadow: var(--shadow-card); min-height: 120px; color: var(--color-text-mute); font-size: var(--text-sm); }
+.gl-widget.ad { border-style: dashed; }

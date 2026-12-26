@@ -1,0 +1,58 @@
+/* ============================================================
+ * glcss · base.css —— 归零 + 排版 + 通用原子（前缀 gl-）
+ * 规范：布局/间距/圆角数值一律 4 的倍数（字号/行高/字距、1px 边框、滚动条等豁免）。
+ * ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  font-family: var(--font-sans);
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+input, select, textarea { font: inherit; }
+img, svg, canvas { display: block; max-width: 100%; }
+h1,h2,h3,h4,p { margin: 0; }
+::selection { background: var(--tint-primary-sel); }
+
+/* 滚动条 */
+* { scrollbar-width: thin; scrollbar-color: var(--color-surface-3) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: var(--color-surface-3); border-radius: 999px; border: 3px solid transparent; background-clip: content-box; }
+
+/* —— 通用原子 —— */
+.gl-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  height: 40px; padding: 0 var(--space-4); border-radius: var(--radius-md); font-size: var(--text-btn);
+  background: var(--color-surface-2); color: var(--color-text); border: 1px solid var(--color-border);
+  transition: background var(--duration-fast), border-color var(--duration-fast), transform var(--duration-press);
+}
+.gl-btn:hover { background: var(--color-surface-3); }
+.gl-btn:active { transform: translateY(1px); }
+.gl-btn--primary { background: var(--color-primary); color: var(--color-primary-ink); border-color: transparent; }
+/* 主按钮悬停：VI 主色 = 品牌绿（LOGO 色 --brand-spark）+ 固定白字（显式覆盖 .gl-btn:hover 的灰底） */
+.gl-btn--primary:hover { background: var(--color-vi); color: var(--color-on-plate); border-color: transparent; }
+.gl-btn--ghost { background: transparent; border-color: transparent; color: var(--color-text-dim); }
+.gl-btn--ghost:hover { background: var(--color-surface-2); color: var(--color-text); }
+.gl-btn--sm { height: 32px; padding: 0 var(--space-3); font-size: var(--text-btn); }
+
+.gl-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: var(--radius-full); background: var(--color-surface-2); border: 1px solid var(--color-border); font-size: var(--text-xs); color: var(--color-text-dim); }
+.gl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* 统一图标：尺寸/颜色一致，粗细由精灵 stroke-width=2 决定 */
+.gl-ic { width: 16px; height: 16px; display: inline-block; vertical-align: middle; color: inherit; flex: none; }
+[data-theme="dark"] .gl-ic--moon { display: none; }
+[data-theme="light"] .gl-ic--sun { display: none; }
+
+/* 图标点击反馈：旋转一周（刷新 / 重置 / 换一批 通用） */
+.gl-ic.is-spin { animation: glSpin .5s var(--ease-standard); }
+@keyframes glSpin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+/* 区块标题右侧动作按钮（如「随机推荐 · 换一批」） */
+.gl-block-h__act { margin-left: auto; }
+
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
