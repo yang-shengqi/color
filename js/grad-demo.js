@@ -8,9 +8,16 @@
 const { lightnessLadder, grayLadder, hexToOklch, oklchHex } = OK.math;
 const initTabs = OK.tabs.init;
 const copyText = OK.lad.copyText;
+const createMeshGL = (OK.meshGL || {}).createMeshGL;
 
-const DEFAULTS = { type: 'aurora', smooth: true, angle: 135, zoom: 100, x: 50, y: 50 };
-const TYPES = [{ key: 'aurora', label: '极光' }, { key: 'mesh', label: '网格' }, { key: 'glossy', label: '光泽' }];
+const DEFAULTS = { type: 'mesh', smooth: true, angle: 135, zoom: 100, x: 50, y: 50, mDist: 0.85, mSwirl: 0.35, mSpeed: 0.9, mRot: 0 };
+const TYPES = [{ key: 'mesh', label: '网格' }, { key: 'aurora', label: '极光' }, { key: 'glossy', label: '光泽' }];
+const MESH_SLIDERS = [
+  { k: 'mDist', label: '扭曲强度', min: 0, max: 2, step: 0.05, unit: '' },
+  { k: 'mSwirl', label: '漩涡强度', min: 0, max: 1.5, step: 0.05, unit: '' },
+  { k: 'mSpeed', label: '速度', min: 0, max: 2, step: 0.05, unit: '' },
+  { k: 'mRot', label: '旋转', min: 0, max: 360, step: 5, unit: '°' },
+];
 const SLIDERS = [
   { k: 'angle', label: '角度', min: 0, max: 360, step: 5, unit: '°' },
   { k: 'zoom', label: '缩放', min: 50, max: 300, step: 5, unit: '%' },
@@ -90,11 +97,38 @@ function setFace(id, css) {
   el.style.backgroundImage = css;
 }
 
+/* 网格模式 = WebGL 域扭曲(与色彩页同源,2026-12-26);导出仍纯 CSS */
+const glMap = {};
+function meshFace(id, colors, show) {
+  const el = document.getElementById(id); if (!el) return;
+  if (!show) {
+    if (glMap[id]) { glMap[id].canvas.style.display = 'none'; glMap[id].gl.destroy(); glMap[id] = null; }
+    return;
+  }
+  if (!glMap[id]) {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'cl-grad__gl';
+    el.appendChild(canvas);
+    const gl = createMeshGL && createMeshGL(canvas);
+    if (!gl) return;
+    glMap[id] = { canvas, gl };
+  }
+  const { canvas, gl } = glMap[id];
+  canvas.style.display = 'block';
+  gl.setColors(colors);
+  gl.setParams({ distortion: P.mDist, swirl: P.mSwirl, speed: P.mSpeed, rotation: P.mRot });
+}
+
 let onPaint = null;
 function paint() {
   if (!current) return;
-  setFace('clGradColor', buildCss(lightnessLadder(current).map((r) => r.hex)));
-  setFace('clGradGray', buildCss(grayLadder(current).map((r) => r.hex)));
+  const isMesh = P.type === 'mesh' && !!createMeshGL;
+  const lc = lightnessLadder(current).map((r) => r.hex);
+  const gc = grayLadder(current).map((r) => r.hex);
+  setFace('clGradColor', buildCss(lc));
+  setFace('clGradGray', buildCss(gc));
+  meshFace('clGradColor', lc, isMesh);
+  meshFace('clGradGray', gc, isMesh);
   if (onPaint) onPaint();
 }
 
@@ -119,33 +153,44 @@ function sliderCell(s) {
 
 function initGradDemo() {
   const mount = document.getElementById('clGradConsole'); if (!mount) return;
-  mount.innerHTML = typeCell() + toggleCell() + SLIDERS.map(sliderCell).join('');
+  mount.innerHTML = typeCell() + toggleCell() + '<div id="clGradSliders"></div>';
+  const host = mount.querySelector('#clGradSliders');
+  const renderSliders = () => {
+    const set = P.type === 'mesh' ? MESH_SLIDERS : SLIDERS;
+    host.innerHTML = set.map(sliderCell).join('');
+    bindSliders(host);
+  };
   initTabs(mount.querySelector('.cl-grad__types'));
   mount.addEventListener('click', (e) => {
     const b = e.target.closest('[data-gtype]'); if (!b) return;
     P.type = b.dataset.gtype;
     mount.querySelectorAll('[data-gtype]').forEach((x) => x.classList.toggle('is-active', x === b));
     syncSmooth();
+    renderSliders();
     paint();
   });
   const sm = document.getElementById('clGradSmooth');
   const syncSmooth = () => {
     if (!sm) return;
-    sm.disabled = P.type === 'aurora';
+    sm.disabled = P.type === 'aurora' || P.type === 'mesh';
     const cell = sm.closest('.gl-cell');
     if (cell) cell.classList.toggle('is-off', sm.disabled);
     sm.title = sm.disabled ? '极光模式为光斑叠加，平滑过渡作用于网格/光泽的基线渐变' : '每 2% 插一枚 OKLCH 中间色，消除基线灰带';
   };
   syncSmooth();
   sm && sm.addEventListener('change', () => { P.smooth = sm.checked; paint(); });
-  mount.querySelectorAll('[data-k]').forEach((inp) => {
-    const cfg = SLIDERS.filter((s) => s.k === inp.dataset.k)[0]; if (!cfg) return;
-    inp.addEventListener('input', () => {
-      P[cfg.k] = parseFloat(inp.value);
-      const o = mount.querySelector('[data-o="' + cfg.k + '"]'); if (o) o.textContent = inp.value + cfg.unit;
-      paint();
+  function bindSliders(root) {
+    root.querySelectorAll('[data-k]').forEach((inp) => {
+      const set = P.type === 'mesh' ? MESH_SLIDERS : SLIDERS;
+      const cfg = set.filter((s) => s.k === inp.dataset.k)[0]; if (!cfg) return;
+      inp.addEventListener('input', () => {
+        P[cfg.k] = parseFloat(inp.value);
+        const o = root.querySelector('[data-o="' + cfg.k + '"]'); if (o) o.textContent = inp.value + cfg.unit;
+        paint();
+      });
     });
-  });
+  }
+  renderSliders();
   current = readPrimary() || '#10B981';
   paint();
   function cssFor(key) {
