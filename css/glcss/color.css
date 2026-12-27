@@ -31,7 +31,7 @@
 /* ── 第一栏：导入图片 16:9 大容器（标题+描述+上传区/结果区） ── */
 .cl-r1-stage [hidden] { display: none !important; } /* 压过 .cl-drop/.cl-loaded 的 display，切换空/载入态 */
 .cl-r1-stage { position: relative; overflow: hidden;
-  border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-surface); }
+  border: 1px solid var(--color-border); border-radius: var(--radius-xl); box-shadow: var(--shadow-card); background: var(--color-surface); }
 .cl-r1-inner { position: relative; display: flex; flex-direction: column; padding: var(--space-8); }
   .cl-r1-inner .cl-r1-head { margin-bottom: var(--gap-desc-content); }
 

@@ -325,3 +325,7 @@
   .cl-top5__tools { display: flex; }
   .cl-top5__tools > * { flex: 1 1 0; }
 }
+
+/* 网格模式 WebGL 层(同步色彩页 2026-12-26) */
+.cl-grad__gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#clGradSliders{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:inherit}
